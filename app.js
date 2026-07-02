@@ -1291,7 +1291,7 @@ function handleNightActionSaved(roleId) {
         if (player) player.charmed = true;
       });
       if (state.nightActions.piperTargets.length > 0) {
-        const charmedNames = state.nightActions.piperTargets.map(targetName).join(", ");
+        const charmedNames = state.nightActions.piperTargets.map(id => targetName(id)).join(", ");
         appendToNightLog(`Kẻ thổi sáo thôi miên: ${charmedNames}`);
       } else {
         appendToNightLog(`Kẻ thổi sáo: không thôi miên ai.`);
@@ -1327,17 +1327,13 @@ function appendToNightLog(text) {
 
 // PROCESS NIGHT ACTION CALCULATIONS (NIGHT TO DAY)
 function finishNightPhase() {
+  const targetName = (id) => state.players.find(p => p.id === id).name;
   state.dayDeaths = [];
   
+  // 1. Log Night Phase Header
   addLog(`--- Diễn biến Đêm ${state.nightNum} ---`, 'night');
   
-  // Apply Prostitute blocks!
-  if (state.nightActions.prostituteTarget) {
-    const prostituteTargetName = state.players.find(p => p.id === state.nightActions.prostituteTarget).name;
-    addLog(`[Con đĩ] Đã ngủ cùng ${prostituteTargetName} đêm nay.`);
-  }
-
-  // Determine blocked roles
+  // Determine blocked roles by Prostitute
   const blockedRoles = [];
   Object.keys(ROLES).forEach(roleId => {
     if (isRoleBlockedByProstitute(roleId)) {
@@ -1345,53 +1341,146 @@ function finishNightPhase() {
     }
   });
 
-  if (blockedRoles.includes('bodyguard')) {
-    state.nightActions.bodyguardTarget = null;
-    addLog(`[Bảo vệ] Bị Con đĩ ngủ cùng, không thể bảo vệ ai.`);
-  }
-  
-  if (blockedRoles.includes('werewolf')) {
-    state.nightActions.werewolfTarget = null;
-    addLog(`[Ma sói] Bị Con đĩ ngủ cùng (đàn chỉ còn 1 sói), không thể cắn ai.`);
-  }
-  
-  if (blockedRoles.includes('seer')) {
-    state.nightActions.seerTarget = null;
-    addLog(`[Tiên tri] Bị Con đĩ ngủ cùng, không thể soi ai.`);
-  }
-  
-  if (blockedRoles.includes('witch')) {
-    state.nightActions.witchAction.heal = false;
-    state.nightActions.witchAction.poisonTarget = null;
-    addLog(`[Phù thủy] Bị Con đĩ ngủ cùng, không thể sử dụng bình thuốc.`);
-  }
-  
-  if (blockedRoles.includes('troublemaker')) {
-    state.nightActions.troublemakerTarget = null;
-    addLog(`[Kẻ phá hoại] Bị Con đĩ ngủ cùng, không thể cấm chat ai.`);
-  }
-  
-  if (blockedRoles.includes('piper')) {
-    state.nightActions.piperTargets.forEach(id => {
-      const p = state.players.find(player => player.id === id);
-      if (p) p.charmed = false;
-    });
-    state.nightActions.piperTargets = [];
-    addLog(`[Kẻ thổi sáo] Bị Con đĩ ngủ cùng, không thể thôi miên ai.`);
-  }
-  
-  if (blockedRoles.includes('hunter')) {
-    const hunter = state.players.find(p => p.role === 'hunter');
-    if (hunter) hunter.hunterTarget = null;
-    addLog(`[Thợ săn] Bị Con đĩ ngủ cùng, không thể ngắm bắn ai.`);
+  // 2. Log Cupid Link (Linked on Night 1)
+  if (state.nightNum === 1 && state.nightRolesQueue.includes('cupid')) {
+    if (state.nightActions.cupidTargets.length === 2) {
+      const p1 = targetName(state.nightActions.cupidTargets[0]);
+      const p2 = targetName(state.nightActions.cupidTargets[1]);
+      addLog(`[Cupid] Ghép đôi tình nhân: ${p1} ❤️ ${p2}.`);
+    }
   }
 
+  // 3. Log Prostitute sleep targets
+  if (state.nightRolesQueue.includes('prostitute')) {
+    if (state.nightActions.prostituteTarget) {
+      addLog(`[Con đĩ] Đã ngủ cùng ${targetName(state.nightActions.prostituteTarget)} đêm nay.`);
+    } else {
+      addLog(`[Con đĩ] Đêm nay không ngủ cùng ai.`);
+    }
+  }
+
+  // 4. Log Bodyguard protection targets
+  if (state.nightRolesQueue.includes('bodyguard')) {
+    if (blockedRoles.includes('bodyguard')) {
+      state.nightActions.bodyguardTarget = null;
+      addLog(`[Bảo vệ] Bị Con đĩ ngủ cùng, không thể bảo vệ ai.`);
+    } else if (state.nightActions.bodyguardTarget) {
+      addLog(`[Bảo vệ] Bảo vệ ${targetName(state.nightActions.bodyguardTarget)} đêm nay.`);
+    } else {
+      addLog(`[Bảo vệ] Đêm nay không bảo vệ ai.`);
+    }
+  }
+
+  // 5. Log Werewolves block targets (actual bites are processed in outcomes section)
+  if (state.nightRolesQueue.includes('werewolf')) {
+    if (blockedRoles.includes('werewolf')) {
+      state.nightActions.werewolfTarget = null;
+      addLog(`[Ma sói] Bị Con đĩ ngủ cùng (đàn chỉ còn 1 sói), không thể cắn ai.`);
+    }
+  }
+
+  // 6. Log Seer scan targets
+  if (state.nightRolesQueue.includes('seer')) {
+    if (blockedRoles.includes('seer')) {
+      state.nightActions.seerTarget = null;
+      addLog(`[Tiên tri] Bị Con đĩ ngủ cùng, không thể soi ai.`);
+    } else if (state.nightActions.seerTarget) {
+      const seerTarget = state.players.find(p => p.id === state.nightActions.seerTarget);
+      const isWolf = (seerTarget.role === 'werewolf' || (seerTarget.role === 'wildchild' && state.wildChildTurned));
+      addLog(`[Tiên tri] Soi ${seerTarget.name} (kết quả: ${isWolf ? 'Phe Ma Sói' : 'Phe Dân Làng'}).`);
+    } else {
+      addLog(`[Tiên tri] Đêm nay không soi ai.`);
+    }
+  }
+
+  // 7. Log Witch potion targets
+  if (state.nightRolesQueue.includes('witch')) {
+    if (blockedRoles.includes('witch')) {
+      state.nightActions.witchAction.heal = false;
+      state.nightActions.witchAction.poisonTarget = null;
+      addLog(`[Phù thủy] Bị Con đĩ ngủ cùng, không thể sử dụng bình thuốc.`);
+    } else {
+      let witchUsed = false;
+      if (state.nightActions.witchAction.heal) {
+        state.witchHealUsed = true;
+        addLog(`[Phù thủy] Sử dụng Bình Cứu cứu sống ${targetName(state.nightActions.werewolfTarget)}.`);
+        witchUsed = true;
+      }
+      if (state.nightActions.witchAction.poisonTarget) {
+        state.witchPoisonUsed = true;
+        addLog(`[Phù thủy] Sử dụng Bình Độc đầu độc ${targetName(state.nightActions.witchAction.poisonTarget)}.`);
+        witchUsed = true;
+      }
+      if (!witchUsed) {
+        addLog(`[Phù thủy] Đêm nay không sử dụng bình thuốc nào.`);
+      }
+    }
+  }
+
+  // 8. Log Troublemaker silence targets
+  if (state.nightRolesQueue.includes('troublemaker')) {
+    if (blockedRoles.includes('troublemaker')) {
+      state.nightActions.troublemakerTarget = null;
+      addLog(`[Kẻ phá hoại] Bị Con đĩ ngủ cùng, không thể cấm chat ai.`);
+    } else if (state.nightActions.troublemakerTarget) {
+      const silencedPlayer = state.players.find(p => p.id === state.nightActions.troublemakerTarget);
+      if (silencedPlayer && silencedPlayer.alive) {
+        silencedPlayer.silenced = true;
+        state.silencedPlayerId = state.nightActions.troublemakerTarget;
+        addLog(`[Kẻ phá hoại] Khóa mõm ${silencedPlayer.name} trong ngày hôm nay.`);
+      }
+    } else {
+      addLog(`[Kẻ phá hoại] Đêm nay không cấm chat ai.`);
+    }
+  } else {
+    state.silencedPlayerId = null;
+  }
+
+  // 9. Log Piper charm targets
+  if (state.nightRolesQueue.includes('piper')) {
+    if (blockedRoles.includes('piper')) {
+      state.nightActions.piperTargets.forEach(id => {
+        const p = state.players.find(player => player.id === id);
+        if (p) p.charmed = false;
+      });
+      state.nightActions.piperTargets = [];
+      addLog(`[Kẻ thổi sáo] Bị Con đĩ ngủ cùng, không thể thôi miên ai.`);
+    } else if (state.nightActions.piperTargets.length > 0) {
+      state.nightActions.piperTargets.forEach(id => {
+        const player = state.players.find(p => p.id === id);
+        if (player) player.charmed = true;
+      });
+      const charmedNames = state.nightActions.piperTargets.map(id => targetName(id)).join(', ');
+      addLog(`[Kẻ thổi sáo] Thôi miên: ${charmedNames}.`);
+    } else {
+      addLog(`[Kẻ thổi sáo] Đêm nay không thôi miên ai.`);
+    }
+  }
+
+  // 10. Log Hunter aim targets
+  if (state.nightRolesQueue.includes('hunter')) {
+    if (blockedRoles.includes('hunter')) {
+      const hunter = state.players.find(p => p.role === 'hunter');
+      if (hunter) hunter.hunterTarget = null;
+      addLog(`[Thợ săn] Bị Con đĩ ngủ cùng, không thể ngắm bắn ai.`);
+    } else if (state.nightActions.hunterTarget) {
+      const hunterPlayer = state.players.find(p => p.role === 'hunter');
+      if (hunterPlayer) {
+        hunterPlayer.hunterTarget = state.nightActions.hunterTarget;
+      }
+      addLog(`[Thợ săn] Đã ngắm bắn sẵn ${targetName(state.nightActions.hunterTarget)} đề phòng khi chết.`);
+    } else {
+      addLog(`[Thợ săn] Đêm nay không ngắm bắn ai.`);
+    }
+  }
+
+  // ==========================================
+  // OUTCOMES SECTION (Night calculations apply)
+  // ==========================================
   const wolfVictimId = state.nightActions.werewolfTarget;
   const protectId = state.nightActions.bodyguardTarget;
   const poisonId = state.nightActions.witchAction.poisonTarget;
   const healActive = state.nightActions.witchAction.heal;
-  
-  addLog(`--- Diễn biến Đêm ${state.nightNum} ---`, 'night');
   
   // 1. Process Wolf attack
   if (wolfVictimId) {
@@ -1399,18 +1488,16 @@ function finishNightPhase() {
     
     // Check if saved
     if (wolfVictimId === protectId) {
-      addLog(`[Bảo vệ] Bảo vệ cứu sống 1 mạng người khỏi Sói cắn.`);
-    } else if (healActive) { // Witch used heal
-      addLog(`[Phù thủy] Dùng bình cứu sống cứu nạn nhân bị Sói cắn.`);
+      addLog(`[Bảo vệ] Bảo vệ cứu sống ${targetName(protectId)} khỏi bị Sói cắn.`);
+    } else if (healActive) {
+      addLog(`[Phù thủy] Dùng bình cứu cứu sống ${targetName(wolfVictimId)} khỏi bị Sói cắn.`);
     } else {
       // Check Bán sói (Wild Child) special rule
       if (victim.role === 'wildchild') {
-        // Turning to werewolf
         victim.role = 'werewolf';
         state.wildChildTurned = true;
         addLog(`[Bán sói] ${victim.name} bị Ma sói cắn trúng nhưng không chết, biến thành Ma sói!`);
       } else {
-        // Dead
         state.dayDeaths.push(victim);
         addLog(`[Ma sói] Cắn chết ${victim.name}.`);
       }
@@ -1440,7 +1527,7 @@ function finishNightPhase() {
       if (p1Dead && !p2Dead && !state.dayDeaths.includes(p2)) {
         state.dayDeaths.push(p2);
         addLog(`[Cupid] ${p2.name} chết đau đớn theo người yêu ${p1.name}.`);
-        checkLovers = true; // Recheck in case p2 triggers other events
+        checkLovers = true;
       } else if (p2Dead && !p1Dead && !state.dayDeaths.includes(p1)) {
         state.dayDeaths.push(p1);
         addLog(`[Cupid] ${p1.name} chết đau đớn theo người yêu ${p2.name}.`);
@@ -1452,7 +1539,6 @@ function finishNightPhase() {
   // 4. Process Hunter Shot Link (Cascade deaths)
   const hunter = state.players.find(p => p.role === 'hunter');
   if (hunter && ( !hunter.alive || state.dayDeaths.includes(hunter) )) {
-    // Hunter is dead now. Shoot his night target
     if (hunter.hunterTarget) {
       const hunterVictim = state.players.find(p => p.id === hunter.hunterTarget);
       if (hunterVictim && hunterVictim.alive && !state.dayDeaths.includes(hunterVictim)) {
@@ -1472,28 +1558,14 @@ function finishNightPhase() {
     }
   }
   
-  // 5. Process Troublemaker silence effect
-  const silenceId = state.nightActions.troublemakerTarget;
-  if (silenceId) {
-    const silencedPlayer = state.players.find(p => p.id === silenceId);
-    if (silencedPlayer && silencedPlayer.alive && !state.dayDeaths.includes(silencedPlayer)) {
-      silencedPlayer.silenced = true;
-      state.silencedPlayerId = silenceId;
-      addLog(`[Kẻ phá hoại] Khóa mõm ${silencedPlayer.name} trong ngày hôm nay.`);
-    } else {
-      state.silencedPlayerId = null;
-    }
-  } else {
-    state.silencedPlayerId = null;
-  }
-  
   // Commit all deaths
   state.dayDeaths.forEach(p => {
     p.alive = false;
   });
   
-  // Increment day count
+  // Increment day count and log day header
   state.dayNum = state.nightNum;
+  addLog(`--- Diễn biến Sáng ${state.dayNum} ---`, 'day');
   
   // Start Day Phase Screen
   startDayPhase();
