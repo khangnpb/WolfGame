@@ -65,24 +65,37 @@
 
     <!-- SCREEN 2: AUTO REVEAL CARDS -->
     <section id="screen-reveal" class="screen">
-      <div class="glass-panel">
-        <div class="panel-header">
-          <h2 class="panel-title">👁️ Nhận vai trò của bạn</h2>
-          <p class="subtitle">Bấm vào tên của bạn để xem vai trò bí mật. Hãy chắc chắn không để người khác nhìn thấy.</p>
+      <div class="glass-panel" style="text-align: center; padding: 40px 24px;">
+        <!-- State 1: Pass device -->
+        <div id="reveal-pass-state" style="display: block;">
+          <div class="modal-icon" style="font-size: 4.5rem; animation: float 3s ease-in-out infinite; line-height: 1;">📱</div>
+          <h2 class="modal-title" style="margin-top: 20px; font-size: 1.8rem;">Truyền thiết bị</h2>
+          <p class="modal-desc" style="font-size: 1rem; margin-bottom: 30px;">
+            Hãy đưa điện thoại/máy tính cho:
+          </p>
+          <div class="role-reveal-box" style="border-color: var(--accent); margin-bottom: 30px; box-shadow: 0 0 15px var(--accent-glow);">
+            <span class="role-revealed-title" id="reveal-pass-player-name" style="font-size: 2.2rem; margin-top: 0; color: var(--accent);">Người chơi A</span>
+          </div>
+          <button id="btn-reveal-start-view" class="btn btn-primary">TÔI LÀ <span id="reveal-pass-btn-name">Người chơi A</span>, XEM BÀI</button>
         </div>
 
-        <div class="cards-grid" id="reveal-cards-container">
-          <!-- Dynamic cards here -->
+        <!-- State 2: View secret role -->
+        <div id="reveal-view-state" style="display: none;">
+          <div class="modal-icon" style="line-height: 1;">👁️</div>
+          <h2 class="modal-title" id="reveal-view-player-name" style="font-size: 1.8rem; margin-bottom: 8px;">Người chơi A</h2>
+          <p class="modal-desc" style="margin-bottom: 20px;">Vai trò bí mật của bạn là:</p>
+          
+          <div class="role-reveal-box" id="reveal-view-role-border" style="margin-bottom: 20px;">
+            <span class="night-role-icon" id="reveal-view-role-icon" style="font-size: 4rem;">🐺</span>
+            <span class="role-revealed-title" id="reveal-view-role-name" style="font-size: 1.8rem; margin-top: 8px;">Ma Sói</span>
+          </div>
+          
+          <p id="reveal-view-role-desc" style="font-size: 0.95rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 30px; text-align: center; max-width: 300px; margin-left: auto; margin-right: auto;">
+            Mỗi đêm thức dậy cùng bầy sói để chọn cắn một người.
+          </p>
+          
+          <button id="btn-reveal-next-player" class="btn btn-primary">ĐÃ XEM XONG, CHUYỂN NGƯỜI TIẾP THEO</button>
         </div>
-
-        <div class="info-row" style="margin-top: 16px;">
-          <span class="info-label">Đã xem bài:</span>
-          <span class="info-value"><span id="reveal-seen-count">0</span> / <span id="reveal-total-count">6</span></span>
-        </div>
-      </div>
-
-      <div style="margin-top: auto; padding-top: 20px;">
-        <button id="btn-reveal-finish" class="btn btn-primary" disabled>BẮT ĐẦU ĐÊM ĐẦU TIÊN</button>
       </div>
     </section>
 
@@ -252,30 +265,7 @@
     </section>
   </div>
 
-  <!-- MODAL: SECURE ROLE REVEAL -->
-  <div class="modal-overlay" id="reveal-modal">
-    <div class="modal-content">
-      <div class="modal-icon" id="modal-reveal-icon">🔒</div>
-      <div class="modal-title" id="modal-reveal-player">Người chơi A</div>
-      <div class="modal-desc" id="modal-reveal-instruction">Nhấn nút bên dưới để hiển thị vai trò của bạn. Chỉ xem một mình!</div>
-      
-      <!-- Box showing role name and description -->
-      <div id="modal-reveal-box-content">
-        <div class="role-reveal-box" id="reveal-role-border">
-          <span class="night-role-icon" id="reveal-role-icon">🐺</span>
-          <span class="role-revealed-title" id="reveal-role-name">Ma Sói</span>
-        </div>
-        <p id="reveal-role-desc">
-          Mỗi đêm thức dậy cùng bầy sói để chọn cắn một người.
-        </p>
-      </div>
 
-      <div class="btn-group">
-        <button id="btn-modal-action" class="btn btn-primary">XEM VAI TRÒ</button>
-        <button id="btn-modal-close" class="btn btn-secondary" style="display: none;">ĐỒNG Ý & ĐÓNG</button>
-      </div>
-    </div>
-  </div>
 
   <!-- MODAL: DEFENSE TIMER -->
   <div class="modal-overlay" id="defense-modal">

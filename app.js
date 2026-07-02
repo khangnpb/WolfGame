@@ -67,6 +67,7 @@ let state = {
   votedPlayerId: null,
   dayDeaths: [],
   silencedPlayerId: null,
+  currentRevealIndex: 0,
 
   // Discussion timer
   timerSeconds: 180,
@@ -102,10 +103,17 @@ const DOM = {
   btnStartGame: document.getElementById('btn-start-game'),
 
   // Reveal screen
-  revealCardsContainer: document.getElementById('reveal-cards-container'),
-  revealSeenCount: document.getElementById('reveal-seen-count'),
-  revealTotalCount: document.getElementById('reveal-total-count'),
-  btnRevealFinish: document.getElementById('btn-reveal-finish'),
+  revealPassState: document.getElementById('reveal-pass-state'),
+  revealViewState: document.getElementById('reveal-view-state'),
+  revealPassPlayerName: document.getElementById('reveal-pass-player-name'),
+  revealPassBtnName: document.getElementById('reveal-pass-btn-name'),
+  btnRevealStartView: document.getElementById('btn-reveal-start-view'),
+  revealViewPlayerName: document.getElementById('reveal-view-player-name'),
+  revealViewRoleBorder: document.getElementById('reveal-view-role-border'),
+  revealViewRoleIcon: document.getElementById('reveal-view-role-icon'),
+  revealViewRoleName: document.getElementById('reveal-view-role-name'),
+  revealViewRoleDesc: document.getElementById('reveal-view-role-desc'),
+  btnRevealNextPlayer: document.getElementById('btn-reveal-next-player'),
 
   // Manual Assign screen
   manualAssignContainer: document.getElementById('manual-assign-container'),
@@ -151,17 +159,7 @@ const DOM = {
   gameHistoryLogs: document.getElementById('game-history-logs'),
   btnRestart: document.getElementById('btn-restart'),
 
-  // Modal
-  revealModal: document.getElementById('reveal-modal'),
-  modalRevealPlayer: document.getElementById('modal-reveal-player'),
-  modalRevealInstruction: document.getElementById('modal-reveal-instruction'),
-  modalRevealBoxContent: document.getElementById('modal-reveal-box-content'),
-  revealRoleBorder: document.getElementById('reveal-role-border'),
-  revealRoleIcon: document.getElementById('reveal-role-icon'),
-  revealRoleName: document.getElementById('reveal-role-name'),
-  revealRoleDesc: document.getElementById('reveal-role-desc'),
-  btnModalAction: document.getElementById('btn-modal-action'),
-  btnModalClose: document.getElementById('btn-modal-close'),
+
 
   // Defense Modal
   defenseModal: document.getElementById('defense-modal'),
@@ -181,7 +179,10 @@ function init() {
   DOM.btnStartGame.addEventListener('click', handleStartGameBtn);
 
   // Bind Reveal Screen events
-  DOM.btnRevealFinish.addEventListener('click', startFirstNight);
+  DOM.btnRevealStartView.addEventListener('click', () => {
+    showRevealViewState(state.players[state.currentRevealIndex]);
+  });
+  DOM.btnRevealNextPlayer.addEventListener('click', handleRevealNextBtn);
 
   // Bind Manual Assign events
   DOM.btnManualFinish.addEventListener('click', handleManualAssignFinish);
@@ -470,73 +471,47 @@ function distributeRolesRandomly() {
 
 // AUTO MODE: REVEAL CARDS UI
 function initRevealScreen() {
-  DOM.revealCardsContainer.innerHTML = '';
-  DOM.revealTotalCount.innerText = state.players.length;
-  updateRevealSeenCount();
-  
-  state.players.forEach(player => {
-    const card = document.createElement('div');
-    card.className = 'player-card';
-    card.id = `reveal-card-${player.id}`;
-    card.innerHTML = `
-      <div class="player-card-name">${player.name}</div>
-      <div class="player-card-role-hidden" id="reveal-status-${player.id}">Nhấp để xem</div>
-    `;
-    
-    card.addEventListener('click', () => openRevealModal(player));
-    DOM.revealCardsContainer.appendChild(card);
-  });
+  state.currentRevealIndex = 0;
+  showRevealPassState(state.players[state.currentRevealIndex]);
 }
 
-function updateRevealSeenCount() {
-  const seenCount = state.players.filter(p => p.seen).length;
-  DOM.revealSeenCount.innerText = seenCount;
+function showRevealPassState(player) {
+  DOM.revealPassPlayerName.innerText = player.name;
+  DOM.revealPassBtnName.innerText = player.name;
   
-  if (seenCount === state.players.length) {
-    DOM.btnRevealFinish.disabled = false;
+  DOM.revealPassState.style.display = 'block';
+  DOM.revealViewState.style.display = 'none';
+}
+
+function showRevealViewState(player) {
+  DOM.revealPassState.style.display = 'none';
+  DOM.revealViewState.style.display = 'block';
+  
+  DOM.revealViewPlayerName.innerText = player.name;
+  
+  const role = ROLES[player.role];
+  DOM.revealViewRoleBorder.style.borderColor = role.color;
+  DOM.revealViewRoleBorder.style.boxShadow = `0 0 20px ${role.color}`;
+  DOM.revealViewRoleIcon.innerText = role.icon;
+  DOM.revealViewRoleName.innerText = role.name;
+  DOM.revealViewRoleName.style.color = role.color;
+  DOM.revealViewRoleDesc.innerText = role.desc;
+  
+  // Update next button label
+  if (state.currentRevealIndex < state.players.length - 1) {
+    DOM.btnRevealNextPlayer.innerText = "ĐÃ XEM XONG, CHUYỂN NGƯỜI TIẾP THEO";
   } else {
-    DOM.btnRevealFinish.disabled = true;
+    DOM.btnRevealNextPlayer.innerText = "ĐÃ XEM XONG, VÀO ĐÊM ĐẦU TIÊN";
   }
 }
 
-function openRevealModal(player) {
-  const role = ROLES[player.role];
-  
-  DOM.modalRevealPlayer.innerText = player.name;
-  DOM.revealRoleBorder.style.borderColor = role.color;
-  DOM.revealRoleBorder.style.boxShadow = `0 0 20px ${role.color}`;
-  DOM.revealRoleIcon.innerText = role.icon;
-  DOM.revealRoleName.innerText = role.name;
-  DOM.revealRoleName.style.color = role.color;
-  DOM.revealRoleDesc.innerText = role.desc;
-  
-  // Reset modal display state
-  DOM.modalRevealInstruction.style.display = 'block';
-  DOM.btnModalAction.style.display = 'block';
-  DOM.modalRevealBoxContent.style.display = 'none';
-  DOM.btnModalClose.style.display = 'none';
-  DOM.revealModal.classList.add('active');
-  
-  // Action button: Reveal
-  DOM.btnModalAction.onclick = () => {
-    DOM.modalRevealInstruction.style.display = 'none';
-    DOM.btnModalAction.style.display = 'none';
-    DOM.modalRevealBoxContent.style.display = 'flex';
-    DOM.btnModalClose.style.display = 'block';
-    
-    // Mark as seen
-    player.seen = true;
-    const card = document.getElementById(`reveal-card-${player.id}`);
-    card.classList.add('revealed');
-    document.getElementById(`reveal-status-${player.id}`).innerText = "Đã xem";
-    document.getElementById(`reveal-status-${player.id}`).style.color = "var(--color-bodyguard)";
-    updateRevealSeenCount();
-  };
-  
-  // Close button
-  DOM.btnModalClose.onclick = () => {
-    DOM.revealModal.classList.remove('active');
-  };
+function handleRevealNextBtn() {
+  if (state.currentRevealIndex < state.players.length - 1) {
+    state.currentRevealIndex++;
+    showRevealPassState(state.players[state.currentRevealIndex]);
+  } else {
+    startFirstNight();
+  }
 }
 
 // MANUAL MODE: ASSIGNMENT UI
