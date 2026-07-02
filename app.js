@@ -11,7 +11,8 @@ const ROLES = {
   troublemaker: { id: 'troublemaker', name: 'Kẻ phá hoại', icon: '🔇', desc: 'Mỗi đêm chọn cấm chat 1 người chơi vào ngày hôm sau.', alignment: 'good', color: 'var(--color-troublemaker)' },
   piper: { id: 'piper', name: 'Kẻ thổi sáo', icon: '🪈', desc: 'Mỗi đêm thôi miên hai người. Khi tất cả người sống bị thôi miên, bạn thắng.', alignment: 'neutral', color: 'var(--color-piper)' },
   tanner: { id: 'tanner', name: 'Chán đời', icon: '🤡', desc: 'Không có kỹ năng ban đêm. Thắng cuộc nếu bị treo cổ vào ban ngày.', alignment: 'neutral', color: 'var(--color-tanner)' },
-  prostitute: { id: 'prostitute', name: 'Con đĩ', icon: '💋', desc: 'Chọn ngủ với 1 người khiến họ mất chức năng đêm nay.', alignment: 'good', color: 'var(--color-prostitute)' }
+  prostitute: { id: 'prostitute', name: 'Con đĩ', icon: '💋', desc: 'Chọn ngủ với 1 người khiến họ mất chức năng đêm nay.', alignment: 'good', color: 'var(--color-prostitute)' },
+  lovers: { id: 'lovers', name: 'Cặp đôi', icon: '❤️', desc: 'Hai người yêu nhau thức dậy để nhận biết và giao tiếp.', alignment: 'neutral', color: 'var(--color-cupid)' }
 };
 
 // INITIAL / DEFAULT NAMES
@@ -708,6 +709,11 @@ function startNightPhase() {
     state.nightRolesQueue.push('cupid');
   }
 
+  // 1.5. Lovers (Night 2+ if lovers exist and both are alive)
+  if (state.nightNum > 1 && state.lovers.length === 2 && state.players.every(p => !state.lovers.includes(p.id) || p.alive)) {
+    state.nightRolesQueue.push('lovers');
+  }
+
   // 1b. Prostitute (Con đĩ) (Every night if exists and alive)
   if (state.roleCounts.prostitute > 0 && isRoleAlive('prostitute')) {
     state.nightRolesQueue.push('prostitute');
@@ -807,6 +813,12 @@ function processNextNightRole() {
       renderTargetsList(p => p.alive, 2);
       break;
       
+    case 'lovers':
+      DOM.nightRoleDesc.innerText = "Hai người yêu nhau thức dậy để nhận biết và giao tiếp.";
+      DOM.nightSelectionLabel.innerText = "Cặp đôi tình nhân:";
+      renderTargetsList(p => state.lovers.includes(p.id), 0);
+      break;
+      
     case 'prostitute':
       DOM.nightRoleDesc.innerText = "Chọn 1 người chơi để ngủ cùng. Người đó sẽ mất chức năng đêm nay.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 mục tiêu:";
@@ -890,7 +902,10 @@ function renderTargetsList(filterFn, maxSelections) {
     
     // Custom borders for active roles and lovers
     const currentRoleId = state.nightRolesQueue[state.currentQueueIndex];
-    if (
+    
+    if (currentRoleId === 'lovers' && state.lovers.includes(player.id)) {
+      btn.classList.add('border-lovers-role');
+    } else if (
       player.role === currentRoleId || 
       (currentRoleId === 'werewolf' && (player.role === 'werewolf' || (player.role === 'wildchild' && state.wildChildTurned)))
     ) {
@@ -901,8 +916,6 @@ function renderTargetsList(filterFn, maxSelections) {
       } else {
         btn.classList.add('border-active-role');
       }
-    } else if (state.lovers.includes(player.id)) {
-      btn.classList.add('border-lovers-role');
     }
     
     btn.onclick = () => {
@@ -1025,6 +1038,11 @@ function handleNightSkip() {
 function handleNightConfirm() {
   const roleId = state.nightRolesQueue[state.currentQueueIndex];
   
+  if (roleId === 'lovers') {
+    handleNightActionSaved(roleId);
+    return;
+  }
+  
   // Validate selection counts
   if (roleId === 'cupid' && state.selectedTargetIds.length !== 2) {
     alert("Vui lòng chọn đủ 2 người yêu nhau.");
@@ -1092,6 +1110,12 @@ function handleNightActionSaved(roleId) {
       state.nightActions.cupidTargets = [...state.selectedTargetIds];
       state.lovers = [...state.selectedTargetIds];
       appendToNightLog(`Thần tình yêu ghép đôi: ${targetName(state.lovers[0])} ❤️ ${targetName(state.lovers[1])}`);
+      // Dynamically insert lovers step after cupid on Night 1
+      state.nightRolesQueue.splice(state.currentQueueIndex + 1, 0, 'lovers');
+      break;
+      
+    case 'lovers':
+      appendToNightLog(`Cặp đôi thức dậy giao tiếp.`);
       break;
       
     case 'prostitute':
@@ -1579,10 +1603,9 @@ function handleDefensePardon() {
   }
   DOM.defenseModal.classList.remove('active');
   addLog(`[Tòa án] Ngày ${state.dayNum}: Dân làng quyết định THA BỔNG cho người chơi ${DOM.modalDefensePlayer.innerText}.`);
-  // Return to day discussion screen (reset selected voted player)
-  state.votedPlayerId = null;
-  DOM.btnDayVote.disabled = true;
-  renderDayPlayersList();
+  
+  // End of day, transition to night immediately
+  prepareNextNight();
 }
 
 function handleDefenseExecute() {

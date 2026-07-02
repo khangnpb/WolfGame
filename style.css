@@ -209,6 +209,7 @@ p.subtitle {
 .role-icon-wrapper {
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 50%;
   display: flex;
   align-items: center;
