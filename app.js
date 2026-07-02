@@ -1615,36 +1615,46 @@ function updateTimerDisplay() {
 // DAY VOTING LIST RENDERER
 function renderDayPlayersList() {
   DOM.dayPlayersList.innerHTML = '';
-  // Show living players (who are not silenced)
-  const voteEligiblePlayers = state.players.filter(p => p.alive);
   
-  voteEligiblePlayers.forEach(player => {
+  state.players.forEach(player => {
     const btn = document.createElement('button');
     btn.className = 'target-btn';
-    btn.innerText = player.name;
     
-    // Check if Troublemaker silenced this player
-    if (player.id === state.silencedPlayerId) {
-      btn.innerText += " 🔇 (Cấm chat)";
-    }
-    
-    btn.onclick = () => {
-      // Silenced players can't vote, and can't be selected? No, silenced players CAN be voted out, but CANNOT vote.
-      // So they can be targeted.
-      
-      if (btn.classList.contains('selected')) {
-        btn.classList.remove('selected');
-        state.votedPlayerId = null;
-        DOM.btnDayVote.disabled = true;
+    if (!player.alive) {
+      // Dead player: disable and show skull
+      btn.disabled = true;
+      btn.classList.add('disabled');
+      btn.innerHTML = `<span style="font-size: 1.1rem; margin-right: 4px;">💀</span> <span style="text-decoration: line-through; opacity: 0.5;">${player.name}</span>`;
+    } else {
+      // Alive player
+      if (player.id === state.silencedPlayerId) {
+        btn.innerHTML = `<div>${player.name}</div><div style="font-size: 0.68rem; color: var(--color-troublemaker); margin-top: 2px; font-weight: 500;">🔇 Cấm phát biểu</div>`;
       } else {
-        const currentSelectedBtn = DOM.dayPlayersList.querySelector('.target-btn.selected');
-        if (currentSelectedBtn) currentSelectedBtn.classList.remove('selected');
-        
-        btn.classList.add('selected');
-        state.votedPlayerId = player.id;
-        DOM.btnDayVote.disabled = false;
+        btn.innerText = player.name;
       }
-    };
+      
+      // Keep selection state highlighted (e.g. on F5 recovery)
+      if (state.votedPlayerId === player.id) {
+        btn.classList.add('selected');
+      }
+      
+      btn.onclick = () => {
+        if (btn.classList.contains('selected')) {
+          btn.classList.remove('selected');
+          state.votedPlayerId = null;
+          DOM.btnDayVote.disabled = true;
+        } else {
+          const currentSelectedBtn = DOM.dayPlayersList.querySelector('.target-btn.selected');
+          if (currentSelectedBtn) currentSelectedBtn.classList.remove('selected');
+          
+          btn.classList.add('selected');
+          state.votedPlayerId = player.id;
+          DOM.btnDayVote.disabled = false;
+        }
+        
+        saveGameState(); // Save state when voting selection changes!
+      };
+    }
     
     DOM.dayPlayersList.appendChild(btn);
   });
