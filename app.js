@@ -205,6 +205,23 @@ function init() {
   // Restart event
   DOM.btnRestart.addEventListener('click', restartGame);
 
+  // Load role counts from local storage
+  const storedRoles = localStorage.getItem('werewolf_role_counts');
+  if (storedRoles) {
+    try {
+      const parsedRoles = JSON.parse(storedRoles);
+      if (parsedRoles && typeof parsedRoles === 'object') {
+        Object.keys(parsedRoles).forEach(key => {
+          if (state.roleCounts.hasOwnProperty(key)) {
+            state.roleCounts[key] = parsedRoles[key];
+          }
+        });
+      }
+    } catch (e) {
+      console.error("Failed to parse stored role counts", e);
+    }
+  }
+
   // Initial render
   resetPlayerNames();
   renderRoleConfigs();
@@ -393,6 +410,7 @@ function handleStartGameBtn() {
   
   // Save to local storage
   localStorage.setItem('werewolf_player_names', JSON.stringify(names));
+  localStorage.setItem('werewolf_role_counts', JSON.stringify(state.roleCounts));
   
   // Setup players array
   state.players = names.map((name, index) => ({
