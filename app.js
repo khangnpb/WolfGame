@@ -1695,15 +1695,24 @@ function checkWinConditions() {
     }
   }
   
-  // 2. Lovers special win condition: if only 2 players left, and they are lovers of different alignments (1 wolf, 1 human)
-  if (livingPlayers.length === 2 && state.lovers.includes(livingPlayers[0].id) && state.lovers.includes(livingPlayers[1].id)) {
-    const isP1Wolf = (livingPlayers[0].role === 'werewolf' || (livingPlayers[0].role === 'wildchild' && state.wildChildTurned));
-    const isP2Wolf = (livingPlayers[1].role === 'werewolf' || (livingPlayers[1].role === 'wildchild' && state.wildChildTurned));
-    
-    if (isP1Wolf !== isP2Wolf) { // One wolf, one non-wolf
+  // 2. Lovers special win condition: if they are 1 wolf + 1 human, they must both be the last ones alive to win
+  const bothLoversAlive = state.lovers.length === 2 && state.players.every(p => !state.lovers.includes(p.id) || p.alive);
+  let isLoversDifferentAlignments = false;
+  if (state.lovers.length === 2) {
+    const p1 = state.players.find(p => p.id === state.lovers[0]);
+    const p2 = state.players.find(p => p.id === state.lovers[1]);
+    const p1Wolf = (p1.role === 'werewolf' || (p1.role === 'wildchild' && state.wildChildTurned));
+    const p2Wolf = (p2.role === 'werewolf' || (p2.role === 'wildchild' && state.wildChildTurned));
+    isLoversDifferentAlignments = p1Wolf !== p2Wolf;
+  }
+
+  if (bothLoversAlive && isLoversDifferentAlignments) {
+    if (livingPlayers.length === 2) {
       declareWinner('lovers');
       return true;
     }
+    // If they are different alignments and both alive with others, neither werewolf nor villager can win yet.
+    return false;
   }
   
   // 3. Werewolves win: Wolf count >= human count
