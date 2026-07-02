@@ -623,7 +623,7 @@ p.subtitle {
   text-align: center;
 }
 
-.target-btn:hover:not(.disabled) {
+.target-btn:hover:not(.disabled):not(.selected) {
   background: rgba(255, 255, 255, 0.06);
   border-color: var(--text-muted);
 }
@@ -1047,3 +1047,13 @@ body.game-active #header-top {
 .log-tag-wildchild { background: rgba(255, 94, 58, 0.15); color: #ff694b; border: 1px solid rgba(255, 94, 58, 0.3); }
 .log-tag-troublemaker { background: rgba(90, 200, 250, 0.15); color: #64d2ff; border: 1px solid rgba(90, 200, 250, 0.3); }
 .log-tag-piper { background: rgba(88, 86, 214, 0.15); color: #5e5ce6; border: 1px solid rgba(88, 86, 214, 0.3); }
+
+/* Death-disabled button styling */
+.btn-primary:disabled.death-disabled {
+  background: rgba(255, 59, 48, 0.15) !important;
+  border: 1px solid rgba(255, 59, 48, 0.3) !important;
+  color: #ff453a !important;
+  opacity: 0.85 !important;
+  box-shadow: none !important;
+  cursor: not-allowed;
+}

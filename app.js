@@ -755,48 +755,48 @@ function startNightPhase() {
     state.nightRolesQueue.push('cupid');
   }
 
-  // 1.5. Lovers (Night 2+ if lovers exist and both are alive)
-  if (state.nightNum > 1 && state.lovers.length === 2 && state.players.every(p => !state.lovers.includes(p.id) || p.alive)) {
+  // 1.5. Lovers (Night 2+ if lovers exist)
+  if (state.lovers.length === 2) {
     state.nightRolesQueue.push('lovers');
   }
 
-  // 1b. Prostitute (Con đĩ) (Every night if exists and alive)
-  if (state.roleCounts.prostitute > 0 && isRoleAlive('prostitute')) {
+  // 1b. Prostitute (Con đĩ) (Every night if exists)
+  if (state.roleCounts.prostitute > 0) {
     state.nightRolesQueue.push('prostitute');
   }
   
-  // 2. Bodyguard (If exists and alive)
-  if (state.roleCounts.bodyguard > 0 && isRoleAlive('bodyguard')) {
+  // 2. Bodyguard (If exists)
+  if (state.roleCounts.bodyguard > 0) {
     state.nightRolesQueue.push('bodyguard');
   }
   
-  // 3. Werewolf (Always, as long as there is an alive werewolf or turned Wild Child)
-  if (hasAliveWerewolves()) {
+  // 3. Werewolf (If exists)
+  if (state.roleCounts.werewolf > 0 || state.roleCounts.wildchild > 0) {
     state.nightRolesQueue.push('werewolf');
   }
   
-  // 4. Seer (If exists and alive)
-  if (state.roleCounts.seer > 0 && isRoleAlive('seer')) {
+  // 4. Seer (If exists)
+  if (state.roleCounts.seer > 0) {
     state.nightRolesQueue.push('seer');
   }
   
-  // 5. Witch (If exists and alive)
-  if (state.roleCounts.witch > 0 && isRoleAlive('witch')) {
+  // 5. Witch (If exists)
+  if (state.roleCounts.witch > 0) {
     state.nightRolesQueue.push('witch');
   }
   
-  // 6. Troublemaker (If exists and alive)
-  if (state.roleCounts.troublemaker > 0 && isRoleAlive('troublemaker')) {
+  // 6. Troublemaker (If exists)
+  if (state.roleCounts.troublemaker > 0) {
     state.nightRolesQueue.push('troublemaker');
   }
   
-  // 7. Piper (If exists and alive)
-  if (state.roleCounts.piper > 0 && isRoleAlive('piper')) {
+  // 7. Piper (If exists)
+  if (state.roleCounts.piper > 0) {
     state.nightRolesQueue.push('piper');
   }
 
-  // 8. Hunter (If exists and alive - ngắm bắn mỗi tối)
-  if (state.roleCounts.hunter > 0 && isRoleAlive('hunter')) {
+  // 8. Hunter (If exists)
+  if (state.roleCounts.hunter > 0) {
     state.nightRolesQueue.push('hunter');
   }
   
@@ -809,6 +809,11 @@ function startNightPhase() {
 }
 
 function isRoleAlive(roleId) {
+  if (roleId === 'lovers') {
+    return state.lovers.length === 2 && state.players.every(p => !state.lovers.includes(p.id) || p.alive);
+  } else if (roleId === 'werewolf') {
+    return state.players.some(p => p.alive && (p.role === 'werewolf' || (p.role === 'wildchild' && state.wildChildTurned)));
+  }
   return state.players.some(p => p.role === roleId && p.alive);
 }
 
@@ -841,22 +846,33 @@ function processNextNightRole() {
   // Setup glowing panel based on role
   const roleInfo = ROLES[roleId];
   DOM.nightActiveRolePanel.style.setProperty('--accent', roleInfo.color);
-  DOM.nightActiveRolePanel.style.setProperty('--accent-glow', `${roleInfo.color}66`); // 40% opacity in hex
+  DOM.nightActiveRolePanel.style.setProperty('--accent-glow', `${roleInfo.color}66`);
   DOM.nightRoleIcon.innerText = roleInfo.icon;
   DOM.nightRoleTitle.innerText = `${roleInfo.name} thức dậy`;
   DOM.nightActiveRolePanel.style.animation = 'none';
-  void DOM.nightActiveRolePanel.offsetWidth; // Trigger reflow to restart animation
+  void DOM.nightActiveRolePanel.offsetWidth;
   DOM.nightActiveRolePanel.style.animation = 'pulseGlow 2.5s infinite alternate';
 
   // Customize UI based on role
   DOM.witchOptionsArea.style.display = 'none';
   DOM.seerRevealCard.style.display = 'none';
   
+  const isAlive = isRoleAlive(roleId);
+  if (!isAlive) {
+    DOM.btnNightConfirm.disabled = true;
+    DOM.btnNightConfirm.innerHTML = '💀 CHẾT (BỎ QUA)';
+    DOM.btnNightConfirm.classList.add('death-disabled');
+  } else {
+    DOM.btnNightConfirm.disabled = false;
+    DOM.btnNightConfirm.innerHTML = 'XÁC NHẬN';
+    DOM.btnNightConfirm.classList.remove('death-disabled');
+  }
+  
   switch (roleId) {
     case 'cupid':
       DOM.nightRoleDesc.innerText = "Chọn 2 người chơi để kết đôi thành Tình Nhân.";
       DOM.nightSelectionLabel.innerText = "Chọn đúng 2 người chơi:";
-      renderTargetsList(p => p.alive, 2);
+      renderTargetsList(p => true, 2);
       break;
       
     case 'lovers':
@@ -868,55 +884,56 @@ function processNextNightRole() {
     case 'prostitute':
       DOM.nightRoleDesc.innerText = "Chọn 1 người chơi để ngủ cùng. Người đó sẽ mất chức năng đêm nay.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 mục tiêu:";
-      // Can choose anyone alive except herself
-      renderTargetsList(p => p.alive && p.role !== 'prostitute', 1);
+      renderTargetsList(p => p.role !== 'prostitute', 1);
       break;
       
     case 'bodyguard':
       DOM.nightRoleDesc.innerText = "Chọn 1 người chơi để bảo vệ khỏi bị Sói cắn đêm nay.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 người (không được trùng đêm trước):";
-      // Exclude last bodyguard target
-      renderTargetsList(p => p.alive && p.id !== state.lastBodyguardTarget, 1);
+      renderTargetsList(p => p.id !== state.lastBodyguardTarget, 1);
       break;
       
     case 'werewolf':
       DOM.nightRoleDesc.innerText = "Chọn 1 người chơi để cắn chết đêm nay.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 mục tiêu:";
-      renderTargetsList(p => p.alive, 1);
+      renderTargetsList(p => true, 1);
       break;
       
     case 'seer':
       DOM.nightRoleDesc.innerText = "Chọn 1 người chơi để soi vai trò phe cánh.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 mục tiêu để soi:";
-      renderTargetsList(p => p.alive, 1);
+      renderTargetsList(p => true, 1);
       break;
       
     case 'witch':
       DOM.nightRoleDesc.innerText = "Phù thủy sử dụng bình thuốc cứu hoặc độc.";
       DOM.nightSelectionLabel.innerText = "Bình độc (Chọn 1 mục tiêu tùy chọn):";
       
-      // We show potions layout
-      DOM.witchOptionsArea.style.display = 'block';
-      setupWitchPotionUI();
-      renderTargetsList(p => p.alive && p.role !== 'witch', 1);
+      if (isAlive) {
+        DOM.witchOptionsArea.style.display = 'block';
+        setupWitchPotionUI();
+      } else {
+        DOM.witchOptionsArea.style.display = 'none';
+      }
+      renderTargetsList(p => p.role !== 'witch', 1);
       break;
       
     case 'troublemaker':
       DOM.nightRoleDesc.innerText = "Chọn cấm chat 1 người chơi vào ngày mai.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 người chơi để khóa mồm:";
-      renderTargetsList(p => p.alive, 1);
+      renderTargetsList(p => true, 1);
       break;
       
     case 'piper':
       DOM.nightRoleDesc.innerText = "Chọn 2 người chơi để thôi miên.";
       DOM.nightSelectionLabel.innerText = "Chọn 2 mục tiêu chưa bị thôi miên:";
-      renderTargetsList(p => p.alive && !p.charmed, 2);
+      renderTargetsList(p => !p.charmed, 2);
       break;
-
+ 
     case 'hunter':
       DOM.nightRoleDesc.innerText = "Chọn ngắm bắn sẵn 1 mục tiêu đề phòng cái chết.";
       DOM.nightSelectionLabel.innerText = "Chọn 1 mục tiêu bắn sẵn:";
-      renderTargetsList(p => p.alive, 1);
+      renderTargetsList(p => true, 1);
       break;
   }
 
@@ -929,73 +946,101 @@ function processNextNightRole() {
 // NIGHT TARGET RENDERER
 function renderTargetsList(filterFn, maxSelections) {
   DOM.nightTargetsList.innerHTML = '';
-  const eligiblePlayers = state.players.filter(filterFn);
   
-  if (eligiblePlayers.length === 0) {
-    DOM.nightTargetsList.innerHTML = `<p style="grid-column: span 2; text-align: center; color: var(--text-disabled)">Không có mục tiêu hợp lệ</p>`;
-    return;
-  }
-  
-  eligiblePlayers.forEach(player => {
+  // Render ALL players in state.players
+  state.players.forEach(player => {
     const btn = document.createElement('button');
     btn.className = 'target-btn';
-    btn.innerText = player.name;
     
-    // Check if selected
-    if (state.selectedTargetIds.includes(player.id)) {
+    const roleId = state.nightRolesQueue[state.currentQueueIndex];
+    const isRoleActiveAlive = isRoleAlive(roleId);
+    const isPlayerAlive = player.alive;
+    
+    // Check if player is eligible under the filter criteria
+    const isEligible = isRoleActiveAlive && isPlayerAlive && filterFn(player);
+    
+    // Set content and disabled state
+    if (!isPlayerAlive) {
+      // Dead player: disable and show skull
+      btn.disabled = true;
+      btn.classList.add('disabled');
+      btn.innerHTML = `<span style="font-size: 1.1rem; margin-right: 4px;">💀</span> <span style="text-decoration: line-through; opacity: 0.5;">${player.name}</span>`;
+    } else if (!isRoleActiveAlive) {
+      // Current active role is dead: disable all selections
+      btn.disabled = true;
+      btn.classList.add('disabled');
+      btn.innerText = player.name;
+    } else if (!isEligible) {
+      // Player is ineligible: show specific reason
+      btn.disabled = true;
+      btn.classList.add('disabled');
+      
+      if (roleId === 'bodyguard' && player.id === state.lastBodyguardTarget) {
+        btn.innerHTML = `<div>${player.name}</div><div style="font-size: 0.68rem; color: #ff453a; margin-top: 2px; font-weight: 500;">Không liên tiếp</div>`;
+      } else if (roleId === 'prostitute' && player.role === 'prostitute') {
+        btn.innerHTML = `<div>${player.name}</div><div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Bản thân</div>`;
+      } else if (roleId === 'witch' && player.role === 'witch') {
+        btn.innerHTML = `<div>${player.name}</div><div style="font-size: 0.68rem; color: var(--text-muted); margin-top: 2px;">Bản thân</div>`;
+      } else if (roleId === 'piper' && player.charmed) {
+        btn.innerHTML = `<div>${player.name}</div><div style="font-size: 0.68rem; color: var(--color-piper); margin-top: 2px;">Đã thôi miên</div>`;
+      } else {
+        btn.innerText = player.name;
+      }
+    } else {
+      // Player is alive and eligible
+      btn.innerText = player.name;
+      
+      btn.onclick = () => {
+        if (btn.classList.contains('selected')) {
+          btn.classList.remove('selected');
+          state.selectedTargetIds = state.selectedTargetIds.filter(id => id !== player.id);
+        } else {
+          if (state.selectedTargetIds.length >= maxSelections) {
+            if (maxSelections === 1) {
+              const currentSelectedBtn = DOM.nightTargetsList.querySelector('.target-btn.selected');
+              if (currentSelectedBtn) currentSelectedBtn.classList.remove('selected');
+              state.selectedTargetIds = [player.id];
+              btn.classList.add('selected');
+            } else {
+              return;
+            }
+          } else {
+            btn.classList.add('selected');
+            state.selectedTargetIds.push(player.id);
+          }
+        }
+        
+        // Immediate Seer reveal inside Host UI
+        if (roleId === 'seer' && state.selectedTargetIds.length === 1) {
+          showSeerReveal(state.selectedTargetIds[0]);
+        } else if (roleId === 'seer') {
+          DOM.seerRevealCard.style.display = 'none';
+        }
+      };
+    }
+    
+    // Keep selection state highlighted (e.g. on F5 load)
+    if (isEligible && state.selectedTargetIds.includes(player.id)) {
       btn.classList.add('selected');
     }
     
-    // Custom borders for active roles and lovers
-    const currentRoleId = state.nightRolesQueue[state.currentQueueIndex];
-    
-    if (currentRoleId === 'lovers' && state.lovers.includes(player.id)) {
-      btn.classList.add('border-lovers-role');
-    } else if (
-      player.role === currentRoleId || 
-      (currentRoleId === 'werewolf' && (player.role === 'werewolf' || (player.role === 'wildchild' && state.wildChildTurned)))
-    ) {
-      if (currentRoleId === 'werewolf') {
-        btn.classList.add('border-wolf-role');
-      } else if (currentRoleId === 'prostitute') {
-        btn.classList.add('border-prostitute-role');
-      } else {
-        btn.classList.add('border-active-role');
-      }
-    }
-    
-    btn.onclick = () => {
-      if (btn.classList.contains('selected')) {
-        // Deselect
-        btn.classList.remove('selected');
-        state.selectedTargetIds = state.selectedTargetIds.filter(id => id !== player.id);
-      } else {
-        // Check selection limit
-        if (state.selectedTargetIds.length >= maxSelections) {
-          if (maxSelections === 1) {
-            // Replace current selection
-            const currentSelectedBtn = DOM.nightTargetsList.querySelector('.target-btn.selected');
-            if (currentSelectedBtn) currentSelectedBtn.classList.remove('selected');
-            state.selectedTargetIds = [player.id];
-            btn.classList.add('selected');
-          } else {
-            // Block selection
-            return;
-          }
+    // Render custom dotted borders based on role relations
+    if (isPlayerAlive) {
+      if (roleId === 'lovers' && state.lovers.includes(player.id)) {
+        btn.classList.add('border-lovers-role');
+      } else if (
+        player.role === roleId || 
+        (roleId === 'werewolf' && (player.role === 'werewolf' || (player.role === 'wildchild' && state.wildChildTurned)))
+      ) {
+        if (roleId === 'werewolf') {
+          btn.classList.add('border-wolf-role');
+        } else if (roleId === 'prostitute') {
+          btn.classList.add('border-prostitute-role');
         } else {
-          btn.classList.add('selected');
-          state.selectedTargetIds.push(player.id);
+          btn.classList.add('border-active-role');
         }
       }
-      
-      // Role specific side-effects (Seer reveal instantly in UI for host)
-      const roleId = state.nightRolesQueue[state.currentQueueIndex];
-      if (roleId === 'seer' && state.selectedTargetIds.length === 1) {
-        showSeerReveal(state.selectedTargetIds[0]);
-      } else if (roleId === 'seer') {
-        DOM.seerRevealCard.style.display = 'none';
-      }
-    };
+    }
     
     DOM.nightTargetsList.appendChild(btn);
   });
@@ -1075,7 +1120,11 @@ function handleNightSkip() {
   witchHealSelected = false;
   
   const roleId = state.nightRolesQueue[state.currentQueueIndex];
-  appendToNightLog(`${ROLES[roleId].name}: Không thực hiện hành động.`);
+  
+  // Only log to host temp log if the role is alive
+  if (isRoleAlive(roleId)) {
+    appendToNightLog(`${ROLES[roleId].name}: Không thực hiện hành động.`);
+  }
   
   state.currentQueueIndex++;
   processNextNightRole();
