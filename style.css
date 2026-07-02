@@ -22,6 +22,7 @@
   --color-tanner: #8e8e93;
   --color-wildchild: #ff5e3a;
   --color-troublemaker: #5ac8fa;
+  --color-prostitute: #e0115f;
 
   /* Accent default */
   --accent: #5856d6;
@@ -912,6 +913,11 @@ p.subtitle {
 .target-btn.border-lovers-role {
   border: 2px dashed var(--color-cupid) !important;
   box-shadow: 0 0 12px rgba(255, 45, 85, 0.5) !important;
+}
+
+.target-btn.border-prostitute-role {
+  border: 2px dashed var(--color-prostitute) !important;
+  box-shadow: 0 0 12px rgba(224, 17, 95, 0.5) !important;
 }
 
 /* Defense Timer specifically */
