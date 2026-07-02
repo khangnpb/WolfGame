@@ -822,17 +822,38 @@ p.subtitle {
   margin-bottom: 20px;
 }
 
+#modal-reveal-box-content {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
 .role-reveal-box {
   background: rgba(0, 0, 0, 0.3);
   border: 2px dashed var(--accent);
   border-radius: var(--radius-md);
   padding: 20px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   min-height: 120px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  max-width: 280px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+#reveal-role-desc {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  text-align: center;
+  max-width: 320px;
+  margin: 0 auto 20px auto;
 }
 
 .role-revealed-title {
