@@ -68,7 +68,11 @@ let state = {
   // Discussion timer
   timerSeconds: 180,
   timerInterval: null,
-  timerRunning: false
+  timerRunning: false,
+
+  // Defense timer
+  defenseSeconds: 60,
+  defenseInterval: null
 };
 
 // DOM ELEMENTS
@@ -154,7 +158,14 @@ const DOM = {
   revealRoleName: document.getElementById('reveal-role-name'),
   revealRoleDesc: document.getElementById('reveal-role-desc'),
   btnModalAction: document.getElementById('btn-modal-action'),
-  btnModalClose: document.getElementById('btn-modal-close')
+  btnModalClose: document.getElementById('btn-modal-close'),
+
+  // Defense Modal
+  defenseModal: document.getElementById('defense-modal'),
+  modalDefensePlayer: document.getElementById('modal-defense-player'),
+  defenseTimerDisplay: document.getElementById('defense-timer-display'),
+  btnDefensePardon: document.getElementById('btn-defense-pardon'),
+  btnDefenseExecute: document.getElementById('btn-defense-execute')
 };
 
 // INITIALIZATION
@@ -184,6 +195,10 @@ function init() {
   DOM.btnDaySkipVote.addEventListener('click', handleDaySkipVote);
   DOM.btnDayVote.addEventListener('click', handleDayExecuteVote);
 
+  // Defense Modal events
+  DOM.btnDefensePardon.addEventListener('click', handleDefensePardon);
+  DOM.btnDefenseExecute.addEventListener('click', handleDefenseExecute);
+
   // Restart event
   DOM.btnRestart.addEventListener('click', restartGame);
 
@@ -209,9 +224,26 @@ function setMode(mode) {
 
 function resetPlayerNames() {
   DOM.playerInputsList.innerHTML = '';
+  
+  // Check local storage
+  const stored = localStorage.getItem('werewolf_player_names');
+  if (stored) {
+    try {
+      const names = JSON.parse(stored);
+      if (Array.isArray(names) && names.length > 0) {
+        names.forEach(name => createPlayerRow(name));
+        updateSetupStatus();
+        return;
+      }
+    } catch (e) {
+      console.error("Failed to parse stored player names", e);
+    }
+  }
+  
+  // Default initial empty inputs (no names)
   const initialCount = 6;
   for (let i = 0; i < initialCount; i++) {
-    createPlayerRow(DEFAULT_NAMES[i] || `Người chơi ${i + 1}`);
+    createPlayerRow('');
   }
   updateSetupStatus();
 }
@@ -355,6 +387,9 @@ function handleStartGameBtn() {
   }
   
   hideSetupError();
+  
+  // Save to local storage
+  localStorage.setItem('werewolf_player_names', JSON.stringify(names));
   
   // Setup players array
   state.players = names.map((name, index) => ({
@@ -797,6 +832,21 @@ function renderTargetsList(filterFn, maxSelections) {
     // Check if selected
     if (state.selectedTargetIds.includes(player.id)) {
       btn.classList.add('selected');
+    }
+    
+    // Custom borders for active roles and lovers
+    const currentRoleId = state.nightRolesQueue[state.currentQueueIndex];
+    if (
+      player.role === currentRoleId || 
+      (currentRoleId === 'werewolf' && (player.role === 'werewolf' || (player.role === 'wildchild' && state.wildChildTurned)))
+    ) {
+      if (currentRoleId === 'werewolf') {
+        btn.classList.add('border-wolf-role');
+      } else {
+        btn.classList.add('border-active-role');
+      }
+    } else if (state.lovers.includes(player.id)) {
+      btn.classList.add('border-lovers-role');
     }
     
     btn.onclick = () => {
@@ -1355,9 +1405,59 @@ function handleDayExecuteVote() {
   if (!state.votedPlayerId) return;
   const votedPlayer = state.players.find(p => p.id === state.votedPlayerId);
   
-  if (confirm(`Bạn có chắc chắn treo cổ ${votedPlayer.name}?`)) {
-    executePlayer(votedPlayer);
+  startDefensePhase(votedPlayer);
+}
+
+function startDefensePhase(player) {
+  // Pause discussion timer if running
+  if (state.timerRunning) {
+    toggleTimer(); // This pauses it
   }
+  
+  state.defenseSeconds = 60;
+  DOM.modalDefensePlayer.innerText = player.name;
+  DOM.defenseTimerDisplay.innerText = state.defenseSeconds;
+  
+  DOM.defenseModal.classList.add('active');
+  
+  if (state.defenseInterval) clearInterval(state.defenseInterval);
+  
+  state.defenseInterval = setInterval(() => {
+    state.defenseSeconds--;
+    DOM.defenseTimerDisplay.innerText = state.defenseSeconds;
+    
+    if (state.defenseSeconds <= 0) {
+      clearInterval(state.defenseInterval);
+      state.defenseInterval = null;
+      // Auto execute
+      DOM.defenseModal.classList.remove('active');
+      executePlayer(player);
+    }
+  }, 1000);
+}
+
+function handleDefensePardon() {
+  if (state.defenseInterval) {
+    clearInterval(state.defenseInterval);
+    state.defenseInterval = null;
+  }
+  DOM.defenseModal.classList.remove('active');
+  addLog(`[Tòa án] Ngày ${state.dayNum}: Dân làng quyết định THA BỔNG cho người chơi ${DOM.modalDefensePlayer.innerText}.`);
+  // Return to day discussion screen (reset selected voted player)
+  state.votedPlayerId = null;
+  DOM.btnDayVote.disabled = true;
+  renderDayPlayersList();
+}
+
+function handleDefenseExecute() {
+  if (state.defenseInterval) {
+    clearInterval(state.defenseInterval);
+    state.defenseInterval = null;
+  }
+  DOM.defenseModal.classList.remove('active');
+  
+  const votedPlayer = state.players.find(p => p.id === state.votedPlayerId);
+  executePlayer(votedPlayer);
 }
 
 function executePlayer(player) {

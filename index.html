@@ -277,6 +277,25 @@
     </div>
   </div>
 
+  <!-- MODAL: DEFENSE TIMER -->
+  <div class="modal-overlay" id="defense-modal">
+    <div class="modal-content">
+      <div class="modal-icon" style="font-size: 3.5rem; color: var(--color-hunter);">⚖️</div>
+      <div class="modal-title" id="modal-defense-player">Người chơi A</div>
+      <div class="modal-desc" style="margin-bottom: 10px;">Có 60 giây để biện hộ trước tòa án dân làng!</div>
+      
+      <!-- Defense countdown circle -->
+      <div class="defense-timer-circle">
+        <span class="defense-timer-value" id="defense-timer-display">60</span>
+      </div>
+
+      <div class="btn-group" style="margin-top: 20px;">
+        <button id="btn-defense-pardon" class="btn btn-secondary" style="flex: 1;">THA BỔNG</button>
+        <button id="btn-defense-execute" class="btn btn-accent" style="flex: 1;">TREO CỔ NGAY</button>
+      </div>
+    </div>
+  </div>
+
   <!-- JS -->
   <script src="app.js"></script>
 </body>
