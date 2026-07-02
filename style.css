@@ -1,0 +1,899 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;800&display=swap');
+
+:root {
+  --bg-color: #060713;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #151630 0%, #060713 100%);
+  --panel-bg: rgba(18, 19, 38, 0.7);
+  --panel-border: rgba(255, 255, 255, 0.08);
+  --panel-border-active: rgba(255, 255, 255, 0.16);
+  --text-main: #f5f5fa;
+  --text-muted: #8a8d9f;
+  --text-disabled: #4e5166;
+  
+  /* Role & State Glowing Colors */
+  --color-villager: #007aff;
+  --color-werewolf: #ff3b30;
+  --color-seer: #ffcc00;
+  --color-bodyguard: #34c759;
+  --color-witch: #af52de;
+  --color-hunter: #ff9500;
+  --color-cupid: #ff2d55;
+  --color-piper: #5856d6;
+  --color-tanner: #8e8e93;
+  --color-wildchild: #ff5e3a;
+  --color-troublemaker: #5ac8fa;
+
+  /* Accent default */
+  --accent: #5856d6;
+  --accent-glow: rgba(88, 86, 214, 0.4);
+  
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--bg-color);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-main);
+  min-height: 100vh;
+  line-height: 1.5;
+  overflow-x: hidden;
+}
+
+/* Glassmorphism Panel Container */
+.app-container {
+  width: 100%;
+  max-width: 520px;
+  margin: 0 auto;
+  min-height: 100vh;
+  padding: 24px 16px;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  text-align: center;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+h1.game-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  background: linear-gradient(135deg, #fff 30%, #a2a8d3 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.game-title span {
+  color: var(--color-werewolf);
+  -webkit-text-fill-color: var(--color-werewolf);
+  text-shadow: 0 0 15px rgba(255, 59, 48, 0.6);
+}
+
+/* Screen Transitions */
+.screen {
+  display: none;
+  animation: slideUp var(--transition-normal);
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.screen.active {
+  display: flex;
+}
+
+/* Panels */
+.glass-panel {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.glass-panel.glow-accent {
+  border-color: var(--accent);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37), 0 0 15px var(--accent-glow);
+}
+
+.panel-header {
+  margin-bottom: 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding-bottom: 12px;
+}
+
+.panel-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: var(--text-main);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Typography elements */
+p.subtitle {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+/* Form Controls & Inputs */
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: var(--text-main);
+}
+
+.text-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  color: var(--text-main);
+  font-size: 1rem;
+  font-family: inherit;
+  outline: none;
+  transition: var(--transition-fast);
+}
+
+.text-input:focus {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: var(--accent);
+  box-shadow: 0 0 10px rgba(88, 86, 214, 0.2);
+}
+
+/* Role List Configurator */
+.role-config-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.role-config-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  transition: var(--transition-fast);
+}
+
+.role-config-item:hover {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: var(--panel-border-active);
+}
+
+.role-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-grow: 1;
+}
+
+.role-icon-wrapper {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  font-weight: bold;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.role-details {
+  display: flex;
+  flex-direction: column;
+}
+
+.role-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.role-desc {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  max-width: 260px;
+}
+
+.role-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.counter-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--panel-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text-main);
+  font-size: 1.2rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-fast);
+}
+
+.counter-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--text-muted);
+  transform: scale(1.05);
+}
+
+.counter-btn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.counter-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+
+/* Player Names Manager */
+.player-names-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 250px;
+  overflow-y: auto;
+  padding-right: 6px;
+  margin-bottom: 16px;
+}
+
+.player-names-container::-webkit-scrollbar {
+  width: 6px;
+}
+.player-names-container::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: 3px;
+}
+.player-names-container::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.player-name-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.player-name-row .text-input {
+  padding: 10px 14px;
+}
+
+.remove-player-btn {
+  background: rgba(255, 59, 48, 0.1);
+  border: 1px solid rgba(255, 59, 48, 0.2);
+  color: var(--color-werewolf);
+  cursor: pointer;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.remove-player-btn:hover {
+  background: rgba(255, 59, 48, 0.25);
+  transform: scale(1.05);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 24px;
+  border-radius: var(--radius-md);
+  border: none;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+  width: 100%;
+}
+
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: 0.5s;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #5856d6 0%, #403e99 100%);
+  color: white;
+}
+.btn-primary:hover:not(:disabled) {
+  box-shadow: 0 0 20px rgba(88, 86, 214, 0.5);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--color-werewolf) 0%, #c1271e 100%);
+  color: white;
+}
+.btn-accent:hover:not(:disabled) {
+  box-shadow: 0 0 20px rgba(255, 59, 48, 0.5);
+}
+
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--panel-border);
+  color: var(--text-main);
+}
+.btn-secondary:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1px solid rgba(255, 59, 48, 0.4);
+  color: var(--color-werewolf);
+}
+.btn-outline-danger:hover:not(:disabled) {
+  background: rgba(255, 59, 48, 0.1);
+}
+
+.btn-sm {
+  padding: 8px 16px;
+  font-size: 0.85rem;
+  border-radius: var(--radius-sm);
+}
+
+.btn-group {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Card Game Setup Info */
+.info-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  font-size: 0.9rem;
+}
+
+.info-label {
+  color: var(--text-muted);
+}
+
+.info-value {
+  font-weight: 600;
+}
+
+/* Card reveal list grid */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.player-card {
+  height: 110px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: var(--transition-normal);
+  padding: 12px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.player-card:hover {
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.04);
+  transform: translateY(-2px);
+}
+
+.player-card.revealed {
+  border-color: var(--accent);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.player-card.dead {
+  opacity: 0.4;
+  background: rgba(0, 0, 0, 0.2);
+  border-color: var(--text-disabled);
+  cursor: not-allowed;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.player-card.dead::after {
+  content: '☠️';
+  position: absolute;
+  font-size: 2.5rem;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  opacity: 0.8;
+}
+
+.player-card-name {
+  font-weight: 700;
+  font-size: 1.05rem;
+  margin-bottom: 4px;
+}
+
+.player-card-role-hidden {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.player-card-role-visible {
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+/* Manual Assign Options */
+.manual-assign-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 350px;
+  overflow-y: auto;
+  padding-right: 6px;
+  margin-bottom: 20px;
+}
+
+.manual-assign-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 14px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+}
+
+.manual-assign-name {
+  font-weight: 600;
+}
+
+.manual-assign-select {
+  background: rgba(0, 0, 0, 0.4);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-sm);
+  color: var(--text-main);
+  padding: 6px 12px;
+  font-family: inherit;
+  outline: none;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.manual-assign-select:focus {
+  border-color: var(--accent);
+}
+
+/* Night Screen Layout */
+.night-role-active {
+  text-align: center;
+  padding: 30px 16px;
+  margin-bottom: 24px;
+  border-radius: var(--radius-lg);
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 25px var(--accent-glow);
+  position: relative;
+  overflow: hidden;
+  animation: pulseGlow 2.5s infinite alternate;
+  transition: all var(--transition-normal);
+}
+
+.night-role-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.8rem;
+  font-weight: 700;
+  margin-top: 12px;
+  text-shadow: 0 0 10px var(--accent-glow);
+}
+
+.night-role-icon {
+  font-size: 3.5rem;
+  display: block;
+}
+
+.night-role-instruction {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-top: 10px;
+  max-width: 320px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Target Selector Grid */
+.selector-label {
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  margin-bottom: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.targets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.target-btn {
+  padding: 14px 10px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  text-align: center;
+}
+
+.target-btn:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--text-muted);
+}
+
+.target-btn.selected {
+  background: var(--accent);
+  border-color: var(--text-main);
+  box-shadow: 0 0 15px var(--accent-glow);
+}
+
+.target-btn.disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+/* Witch potion details */
+.witch-potions-container {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.potion-card {
+  flex: 1;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.potion-card:hover:not(.disabled) {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: var(--color-witch);
+}
+
+.potion-card.selected {
+  background: rgba(175, 82, 222, 0.15);
+  border-color: var(--color-witch);
+  box-shadow: 0 0 10px rgba(175, 82, 222, 0.3);
+}
+
+.potion-card.disabled {
+  opacity: 0.25;
+  cursor: not-allowed;
+}
+
+.potion-icon {
+  font-size: 1.8rem;
+}
+
+.potion-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.potion-status {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+/* Game Log list */
+.log-panel {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-right: 6px;
+}
+
+.log-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.log-panel::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.02);
+}
+.log-panel::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 3px;
+}
+
+.log-item {
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  font-size: 0.85rem;
+}
+
+.log-item:last-child {
+  border-bottom: none;
+}
+
+.log-item-night {
+  color: var(--color-seer);
+  font-weight: 600;
+}
+
+.log-item-day {
+  color: var(--color-hunter);
+  font-weight: 600;
+}
+
+/* Discussion timer */
+.timer-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(255, 255, 255, 0.04);
+}
+
+.timer-circle {
+  position: relative;
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.02);
+  border: 3px solid var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 10px var(--accent-glow);
+}
+
+.timer-value {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.timer-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.timer-btn-row {
+  display: flex;
+  gap: 6px;
+}
+
+/* Popups / Modals */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(3, 4, 10, 0.85);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 1000;
+  animation: fadeIn 0.25s ease;
+}
+
+.modal-overlay.active {
+  display: flex;
+}
+
+.modal-content {
+  background: var(--panel-bg);
+  border: 1px solid var(--panel-border);
+  border-radius: var(--radius-lg);
+  width: 100%;
+  max-width: 400px;
+  padding: 24px;
+  text-align: center;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+  animation: slideUp 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.modal-icon {
+  font-size: 4rem;
+  margin-bottom: 12px;
+}
+
+.modal-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+.modal-desc {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  margin-bottom: 20px;
+}
+
+.role-reveal-box {
+  background: rgba(0, 0, 0, 0.3);
+  border: 2px dashed var(--accent);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 20px;
+  min-height: 120px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.role-revealed-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-top: 8px;
+}
+
+/* Game Over winner panel */
+.winner-showcase {
+  text-align: center;
+  padding: 30px 16px;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(135deg, rgba(88, 86, 214, 0.1) 0%, rgba(175, 82, 222, 0.1) 100%);
+  border: 1px solid var(--accent);
+  box-shadow: 0 0 20px rgba(88, 86, 214, 0.2);
+  margin-bottom: 24px;
+}
+
+.winner-icon {
+  font-size: 4.5rem;
+  line-height: 1;
+}
+
+.winner-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 2.2rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-top: 12px;
+  letter-spacing: 1px;
+}
+
+/* Animations declarations */
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes pulseGlow {
+  0% {
+    box-shadow: 0 0 15px var(--accent-glow);
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  100% {
+    box-shadow: 0 0 30px var(--accent-glow), 0 0 10px var(--accent);
+    border-color: var(--accent);
+  }
+}
