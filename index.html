@@ -10,14 +10,14 @@
 <body>
 
   <div class="app-container">
-    <header style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+    <header id="header-top" style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
       <div>
-        <h1 class="game-title" id="app-logo" style="cursor: pointer; display: inline-block;">🐺 MA SÓI <span>HOST</span></h1>
+        <h1 class="game-title logo-click-target" id="app-logo" style="cursor: pointer; display: inline-block;">🐺 MA SÓI <span>HOST</span></h1>
         <p class="subtitle" style="margin-top: 4px;">Trợ lý quản trò chuyên nghiệp và tối giản</p>
       </div>
       <div class="header-actions" style="display: flex; gap: 8px;">
-        <button id="btn-header-history" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px;">History</button>
-        <button id="btn-header-clear" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px; background: rgba(255, 59, 48, 0.2); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+        <button id="btn-header-history" class="btn btn-secondary btn-sm history-click-target" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px;">History</button>
+        <button id="btn-header-clear" class="btn btn-secondary btn-sm clear-click-target" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px; background: rgba(255, 59, 48, 0.2); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
       </div>
     </header>
 
@@ -106,6 +106,20 @@
           <button id="btn-reveal-next-player" class="btn btn-primary">ĐÃ XEM XONG, CHUYỂN NGƯỜI TIẾP THEO</button>
         </div>
       </div>
+
+      <!-- BOTTOM LAYOUT AREA FOR GAME SCREEN (REVEAL) -->
+      <div style="margin-top: 24px; display: flex; flex-direction: column; gap: 15px; width: 100%;">
+        <!-- Logo -->
+        <div class="logo-footer logo-click-target" style="cursor: pointer; text-align: center;">
+          <h1 class="game-title" style="font-size: 1.4rem; justify-content: center; display: flex; margin-bottom: 0;">🐺 MA SÓI <span>HOST</span></h1>
+        </div>
+
+        <!-- Clear and History -->
+        <div class="footer-actions" style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm history-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px;">History</button>
+          <button class="btn btn-secondary btn-sm clear-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px; background: rgba(255, 59, 48, 0.15); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+        </div>
+      </div>
     </section>
 
     <!-- SCREEN 3: MANUAL ASSIGNMENT -->
@@ -125,8 +139,22 @@
         </div>
       </div>
 
-      <div style="margin-top: auto; padding-top: 20px;">
-        <button id="btn-manual-finish" class="btn btn-primary">BẮT ĐẦU ĐÊM ĐẦU TIÊN</button>
+      <!-- BOTTOM LAYOUT AREA FOR GAME SCREEN (MANUAL ASSIGN) -->
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 15px; width: 100%;">
+        <div style="margin-top: 0;">
+          <button id="btn-manual-finish" class="btn btn-primary">BẮT ĐẦU ĐÊM ĐẦU TIÊN</button>
+        </div>
+
+        <!-- Logo -->
+        <div class="logo-footer logo-click-target" style="cursor: pointer; text-align: center;">
+          <h1 class="game-title" style="font-size: 1.4rem; justify-content: center; display: flex; margin-bottom: 0;">🐺 MA SÓI <span>HOST</span></h1>
+        </div>
+
+        <!-- Clear and History -->
+        <div class="footer-actions" style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm history-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px;">History</button>
+          <button class="btn btn-secondary btn-sm clear-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px; background: rgba(255, 59, 48, 0.15); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+        </div>
       </div>
     </section>
 
@@ -177,17 +205,32 @@
         </div>
       </div>
 
-      <!-- Host Action log (only visible to host, helps keep track of the night) -->
-      <div class="glass-panel" style="padding: 16px; margin-bottom: 12px; background: rgba(0,0,0,0.4);">
-        <div class="selector-label" style="font-size: 0.75rem; margin-bottom: 6px;">Sự kiện đêm nay (Quản trò xem)</div>
-        <div id="night-temp-log" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
-          Chưa có sự kiện nào xảy ra...
+      <!-- BOTTOM LAYOUT AREA FOR GAME SCREEN (NIGHT) -->
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 15px; width: 100%;">
+        <!-- 1. 2 nút bỏ qua và xác nhận -->
+        <div class="btn-group" style="margin-top: 0;">
+          <button id="btn-night-skip" class="btn btn-secondary" style="flex: 1;">BỎ QUA LƯỢT</button>
+          <button id="btn-night-confirm" class="btn btn-primary" style="flex: 2;">XÁC NHẬN</button>
         </div>
-      </div>
 
-      <div class="btn-group" style="margin-top: auto; padding-top: 10px;">
-        <button id="btn-night-skip" class="btn btn-secondary" style="flex: 1;">BỎ QUA LƯỢT</button>
-        <button id="btn-night-confirm" class="btn btn-primary" style="flex: 2;">XÁC NHẬN</button>
+        <!-- 2. Logo -->
+        <div class="logo-footer logo-click-target" style="cursor: pointer; text-align: center;">
+          <h1 class="game-title" style="font-size: 1.4rem; justify-content: center; display: flex; margin-bottom: 0;">🐺 MA SÓI <span>HOST</span></h1>
+        </div>
+
+        <!-- 3. Sự kiện đêm nay (nhật ký đêm nay) -->
+        <div class="glass-panel" style="padding: 12px; margin-bottom: 0; background: rgba(0,0,0,0.4); text-align: left;">
+          <div class="selector-label" style="font-size: 0.75rem; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; color: var(--text-muted);">🌙 Nhật ký đêm nay (Quản trò xem)</div>
+          <div id="night-temp-log" style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4; max-height: 100px; overflow-y: auto;">
+            Chưa có sự kiện nào xảy ra...
+          </div>
+        </div>
+
+        <!-- 4. 2 nút clear và history -->
+        <div class="footer-actions" style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm history-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px;">History</button>
+          <button class="btn btn-secondary btn-sm clear-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px; background: rgba(255, 59, 48, 0.15); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+        </div>
       </div>
     </section>
 
@@ -245,9 +288,24 @@
         </div>
       </div>
 
-      <div class="btn-group" style="margin-top: auto; padding-top: 10px;">
-        <button id="btn-day-skip-vote" class="btn btn-secondary" style="flex: 1;">BỎ QUA TREO CỔ</button>
-        <button id="btn-day-vote" class="btn btn-accent" style="flex: 2;" disabled>TREO CỔ MỤC TIÊU</button>
+      <!-- BOTTOM LAYOUT AREA FOR GAME SCREEN (DAY) -->
+      <div style="margin-top: auto; display: flex; flex-direction: column; gap: 15px; width: 100%;">
+        <!-- Day Action Buttons -->
+        <div class="btn-group" style="margin-top: 0;">
+          <button id="btn-day-skip-vote" class="btn btn-secondary" style="flex: 1;">BỎ QUA TREO CỔ</button>
+          <button id="btn-day-vote" class="btn btn-accent" style="flex: 2;" disabled>TREO CỔ MỤC TIÊU</button>
+        </div>
+
+        <!-- Logo -->
+        <div class="logo-footer logo-click-target" style="cursor: pointer; text-align: center;">
+          <h1 class="game-title" style="font-size: 1.4rem; justify-content: center; display: flex; margin-bottom: 0;">🐺 MA SÓI <span>HOST</span></h1>
+        </div>
+
+        <!-- Clear and History -->
+        <div class="footer-actions" style="display: flex; gap: 8px;">
+          <button class="btn btn-secondary btn-sm history-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px;">History</button>
+          <button class="btn btn-secondary btn-sm clear-click-target" style="flex: 1; padding: 8px 12px; font-size: 0.8rem; height: 32px; background: rgba(255, 59, 48, 0.15); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+        </div>
       </div>
     </section>
 

@@ -246,10 +246,13 @@ function init() {
     }
   }
 
-  // Bind Header events
-  DOM.appLogo.addEventListener('click', handleLogoClick);
-  DOM.btnHeaderHistory.addEventListener('click', openHistoryModal);
-  DOM.btnHeaderClear.addEventListener('click', clearSettings);
+  // Bind Header & Footer events (multi-selectors)
+  const addMultiListener = (selector, event, handler) => {
+    document.querySelectorAll(selector).forEach(el => el.addEventListener(event, handler));
+  };
+  addMultiListener('.logo-click-target', 'click', handleLogoClick);
+  addMultiListener('.history-click-target', 'click', openHistoryModal);
+  addMultiListener('.clear-click-target', 'click', clearSettings);
   DOM.btnCloseHistory.addEventListener('click', closeHistoryModal);
 
   // Initial render
@@ -441,6 +444,13 @@ function showScreen(screenId) {
     DOM.screens[key].classList.remove('active');
   });
   DOM.screens[screenId].classList.add('active');
+  
+  if (screenId === 'setup') {
+    document.body.classList.remove('game-active');
+  } else {
+    document.body.classList.add('game-active');
+  }
+  
   saveGameState();
 }
 
@@ -694,6 +704,13 @@ function startFirstNight() {
   });
   
   addLog("--- Trò chơi bắt đầu ---", "info");
+  
+  // Log roles list
+  addLog("--- Cấu hình vai trò ván chơi ---", "info");
+  state.players.forEach(p => {
+    addLog(`[Vai trò] ${p.name}: ${ROLES[p.role].name}`, "info");
+  });
+  
   startNightPhase();
 }
 
@@ -705,12 +722,7 @@ function addLog(text, type = 'info') {
 function renderHistoryLogs() {
   DOM.gameHistoryLogs.innerHTML = '';
   state.history.forEach(log => {
-    const div = document.createElement('div');
-    div.className = 'log-item';
-    if (log.type === 'night') div.classList.add('log-item-night');
-    if (log.type === 'day') div.classList.add('log-item-day');
-    div.innerText = log.text;
-    DOM.gameHistoryLogs.appendChild(div);
+    DOM.gameHistoryLogs.innerHTML += formatHistoryLog(log.text);
   });
 }
 
@@ -790,7 +802,7 @@ function startNightPhase() {
   
   state.currentQueueIndex = 0;
   DOM.nightTitleText.innerText = `🌙 Đêm ${state.nightNum}`;
-  DOM.nightTempLog.innerText = `Đêm ${state.nightNum} bắt đầu. Chuẩn bị gọi các vai trò...`;
+  DOM.nightTempLog.innerHTML = `<p style="text-align: center; color: var(--text-muted); font-style: italic; margin-top: 15px;">Đêm ${state.nightNum} bắt đầu. Chuẩn bị gọi các vai trò...</p>`;
   
   showScreen('night');
   processNextNightRole();
@@ -1256,10 +1268,11 @@ function handleNightActionSaved(roleId) {
 }
 
 function appendToNightLog(text) {
+  const formatted = `<div class="night-log-item">✨ ${text}</div>`;
   if (DOM.nightTempLog.innerText === "Chưa có sự kiện nào xảy ra...") {
-    DOM.nightTempLog.innerHTML = text;
+    DOM.nightTempLog.innerHTML = formatted;
   } else {
-    DOM.nightTempLog.innerHTML += `<br>${text}`;
+    DOM.nightTempLog.innerHTML += formatted;
   }
 }
 
@@ -2016,12 +2029,7 @@ function openHistoryModal() {
     DOM.historyModalLogs.innerHTML = `<p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Chưa có lịch sử ván chơi.</p>`;
   } else {
     historyLogs.forEach(log => {
-      const div = document.createElement('div');
-      div.className = 'log-item';
-      if (log.type === 'night') div.classList.add('log-item-night');
-      if (log.type === 'day') div.classList.add('log-item-day');
-      div.innerText = log.text;
-      DOM.historyModalLogs.appendChild(div);
+      DOM.historyModalLogs.innerHTML += formatHistoryLog(log.text);
     });
   }
   
@@ -2030,6 +2038,38 @@ function openHistoryModal() {
 
 function closeHistoryModal() {
   DOM.historyModal.classList.remove('active');
+}
+
+function formatHistoryLog(logText) {
+  if (logText.startsWith('---')) {
+    return `<div class="log-divider">${logText}</div>`;
+  }
+  
+  // Parse tag like [Tag] Message
+  const match = logText.match(/^\[(.*?)\] (.*)$/);
+  if (match) {
+    const tag = match[1];
+    const message = match[2];
+    let tagClass = 'log-tag-default';
+    
+    if (tag === 'Vai trò') tagClass = 'log-tag-role';
+    else if (tag === 'Ma sói') tagClass = 'log-tag-werewolf';
+    else if (tag === 'Bảo vệ') tagClass = 'log-tag-bodyguard';
+    else if (tag === 'Tiên tri') tagClass = 'log-tag-seer';
+    else if (tag === 'Phù thủy') tagClass = 'log-tag-witch';
+    else if (tag === 'Con đĩ') tagClass = 'log-tag-prostitute';
+    else if (tag === 'Cupid') tagClass = 'log-tag-cupid';
+    else if (tag === 'Thợ săn') tagClass = 'log-tag-hunter';
+    else if (tag === 'Tòa án') tagClass = 'log-tag-court';
+    else if (tag === 'Cái chết') tagClass = 'log-tag-death';
+    else if (tag === 'Bán sói') tagClass = 'log-tag-wildchild';
+    else if (tag === 'Kẻ phá hoại') tagClass = 'log-tag-troublemaker';
+    else if (tag === 'Kẻ thổi sáo') tagClass = 'log-tag-piper';
+    
+    return `<div class="log-item-line"><span class="log-badge ${tagClass}">${tag}</span><span class="log-msg">${message}</span></div>`;
+  }
+  
+  return `<div class="log-item-line">${logText}</div>`;
 }
 
 // START RUNTIME ON WINDOW LOAD

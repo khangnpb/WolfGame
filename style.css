@@ -963,3 +963,87 @@ p.subtitle {
   font-weight: 800;
   color: var(--color-hunter);
 }
+
+/* Hide top header when game is active */
+body.game-active #header-top {
+  display: none !important;
+}
+
+/* Logo in footer */
+.logo-footer {
+  margin: 10px 0;
+  opacity: 0.85;
+  transition: opacity var(--transition-normal);
+}
+.logo-footer:hover {
+  opacity: 1;
+}
+
+/* History logs formatting */
+.log-divider {
+  text-align: center;
+  font-weight: 700;
+  color: var(--accent);
+  margin: 18px 0 10px 0;
+  font-size: 0.9rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 0 0 10px var(--accent-glow);
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  padding: 6px 0;
+}
+
+.log-item-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 0.88rem;
+  line-height: 1.4;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.log-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  flex-shrink: 0;
+}
+
+.log-msg {
+  color: var(--text-main);
+}
+
+/* Night Log Item styling */
+.night-log-item {
+  margin-bottom: 6px;
+  padding: 4px 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 2px solid var(--accent);
+  border-radius: 0 4px 4px 0;
+  color: var(--text-main);
+  animation: fadeIn var(--transition-normal);
+}
+
+/* Specific Badge styling */
+.log-tag-default { background: rgba(255, 255, 255, 0.1); color: var(--text-main); }
+.log-tag-role { background: rgba(0, 122, 255, 0.15); color: #0a84ff; border: 1px solid rgba(0, 122, 255, 0.3); }
+.log-tag-werewolf { background: rgba(255, 59, 48, 0.15); color: #ff453a; border: 1px solid rgba(255, 59, 48, 0.3); }
+.log-tag-bodyguard { background: rgba(52, 199, 89, 0.15); color: #30d158; border: 1px solid rgba(52, 199, 89, 0.3); }
+.log-tag-seer { background: rgba(255, 204, 0, 0.15); color: #ffd60a; border: 1px solid rgba(255, 204, 0, 0.3); }
+.log-tag-witch { background: rgba(175, 82, 222, 0.15); color: #bf5af2; border: 1px solid rgba(175, 82, 222, 0.3); }
+.log-tag-prostitute { background: rgba(224, 17, 95, 0.15); color: #ff375f; border: 1px solid rgba(224, 17, 95, 0.3); }
+.log-tag-cupid { background: rgba(255, 45, 85, 0.15); color: #ff375f; border: 1px solid rgba(255, 45, 85, 0.3); }
+.log-tag-hunter { background: rgba(255, 149, 0, 0.15); color: #ff9f0a; border: 1px solid rgba(255, 149, 0, 0.3); }
+.log-tag-court { background: rgba(255, 204, 0, 0.15); color: #ffd60a; border: 1px solid rgba(255, 204, 0, 0.3); }
+.log-tag-death { background: rgba(142, 142, 147, 0.15); color: #98989d; border: 1px solid rgba(142, 142, 147, 0.3); }
+.log-tag-wildchild { background: rgba(255, 94, 58, 0.15); color: #ff694b; border: 1px solid rgba(255, 94, 58, 0.3); }
+.log-tag-troublemaker { background: rgba(90, 200, 250, 0.15); color: #64d2ff; border: 1px solid rgba(90, 200, 250, 0.3); }
+.log-tag-piper { background: rgba(88, 86, 214, 0.15); color: #5e5ce6; border: 1px solid rgba(88, 86, 214, 0.3); }
