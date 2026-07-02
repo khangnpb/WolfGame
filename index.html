@@ -10,9 +10,15 @@
 <body>
 
   <div class="app-container">
-    <header>
-      <h1 class="game-title">🐺 MA SÓI <span>HOST</span></h1>
-      <p class="subtitle">Trợ lý quản trò chuyên nghiệp và tối giản</p>
+    <header style="display: flex; justify-content: space-between; align-items: center; width: 100%; margin-bottom: 24px; flex-wrap: wrap; gap: 12px;">
+      <div>
+        <h1 class="game-title" id="app-logo" style="cursor: pointer; display: inline-block;">🐺 MA SÓI <span>HOST</span></h1>
+        <p class="subtitle" style="margin-top: 4px;">Trợ lý quản trò chuyên nghiệp và tối giản</p>
+      </div>
+      <div class="header-actions" style="display: flex; gap: 8px;">
+        <button id="btn-header-history" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px;">History</button>
+        <button id="btn-header-clear" class="btn btn-secondary btn-sm" style="padding: 6px 12px; font-size: 0.8rem; width: auto; height: 32px; background: rgba(255, 59, 48, 0.2); border-color: rgba(255, 59, 48, 0.3); color: #ff453a;">Clear</button>
+      </div>
     </header>
 
     <!-- SCREEN 1: SETUP -->
@@ -286,6 +292,39 @@
         <button id="btn-defense-pardon" class="btn btn-secondary" style="flex: 1;">THA BỔNG</button>
         <button id="btn-defense-execute" class="btn btn-accent" style="flex: 1;">TREO CỔ NGAY</button>
       </div>
+    </div>
+  </div>
+
+  <!-- CUSTOM ALERT MODAL -->
+  <div class="modal-overlay" id="custom-alert-modal">
+    <div class="modal-content" style="max-width: 360px; text-align: center;">
+      <div class="modal-icon" style="font-size: 3rem; color: var(--accent);">🔔</div>
+      <div class="modal-desc" id="custom-alert-message" style="margin-bottom: 20px; font-size: 1rem; color: var(--text-main); line-height: 1.5;">Thông báo</div>
+      <button id="btn-custom-alert-ok" class="btn btn-primary" style="width: 100%;">ĐỒNG Ý</button>
+    </div>
+  </div>
+
+  <!-- CUSTOM CONFIRM MODAL -->
+  <div class="modal-overlay" id="custom-confirm-modal">
+    <div class="modal-content" style="max-width: 360px; text-align: center;">
+      <div class="modal-icon" style="font-size: 3rem; color: var(--color-werewolf);">⚠️</div>
+      <div class="modal-desc" id="custom-confirm-message" style="margin-bottom: 20px; font-size: 1rem; color: var(--text-main); line-height: 1.5;">Xác nhận?</div>
+      <div class="btn-group">
+        <button id="btn-custom-confirm-cancel" class="btn btn-secondary" style="flex: 1;">HỦY</button>
+        <button id="btn-custom-confirm-ok" class="btn btn-accent" style="flex: 1;">ĐỒNG Ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GAME HISTORY -->
+  <div class="modal-overlay" id="history-modal">
+    <div class="modal-content" style="max-width: 500px; display: flex; flex-direction: column; max-height: 80vh;">
+      <div class="modal-icon" style="font-size: 2.5rem; color: var(--accent);">📜</div>
+      <div class="modal-title">Lịch sử ván chơi</div>
+      <div class="log-panel" id="history-modal-logs" style="flex-grow: 1; overflow-y: auto; margin-bottom: 20px; text-align: left; max-height: 40vh; width: 100%;">
+        <!-- History logs here -->
+      </div>
+      <button id="btn-close-history" class="btn btn-secondary" style="width: 100%;">ĐÓNG</button>
     </div>
   </div>
 

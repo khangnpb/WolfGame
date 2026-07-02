@@ -168,7 +168,27 @@ const DOM = {
   modalDefensePlayer: document.getElementById('modal-defense-player'),
   defenseTimerDisplay: document.getElementById('defense-timer-display'),
   btnDefensePardon: document.getElementById('btn-defense-pardon'),
-  btnDefenseExecute: document.getElementById('btn-defense-execute')
+  btnDefenseExecute: document.getElementById('btn-defense-execute'),
+
+  // Header and custom buttons
+  appLogo: document.getElementById('app-logo'),
+  btnHeaderHistory: document.getElementById('btn-header-history'),
+  btnHeaderClear: document.getElementById('btn-header-clear'),
+
+  // Custom alert/confirm modals
+  customAlertModal: document.getElementById('custom-alert-modal'),
+  customAlertMessage: document.getElementById('custom-alert-message'),
+  btnCustomAlertOk: document.getElementById('btn-custom-alert-ok'),
+
+  customConfirmModal: document.getElementById('custom-confirm-modal'),
+  customConfirmMessage: document.getElementById('custom-confirm-message'),
+  btnCustomConfirmOk: document.getElementById('btn-custom-confirm-ok'),
+  btnCustomConfirmCancel: document.getElementById('btn-custom-confirm-cancel'),
+
+  // History modal
+  historyModal: document.getElementById('history-modal'),
+  historyModalLogs: document.getElementById('history-modal-logs'),
+  btnCloseHistory: document.getElementById('btn-close-history')
 };
 
 // INITIALIZATION
@@ -226,10 +246,19 @@ function init() {
     }
   }
 
+  // Bind Header events
+  DOM.appLogo.addEventListener('click', handleLogoClick);
+  DOM.btnHeaderHistory.addEventListener('click', openHistoryModal);
+  DOM.btnHeaderClear.addEventListener('click', clearSettings);
+  DOM.btnCloseHistory.addEventListener('click', closeHistoryModal);
+
   // Initial render
   resetPlayerNames();
   renderRoleConfigs();
   updateSetupStatus();
+
+  // Load saved game state if exists
+  loadGameState();
 }
 
 // SETUP SCREEN FUNCTIONS
@@ -272,10 +301,13 @@ function resetPlayerNames() {
   updateSetupStatus();
 }
 
-function clearSettings() {
-  if (confirm("Bạn có chắc chắn muốn xóa toàn bộ cài đặt (bao gồm tên người chơi và số lượng vai trò đã cấu hình) về mặc định không?")) {
+async function clearSettings() {
+  const confirmClear = await showCustomConfirm("Bạn có chắc chắn muốn xóa toàn bộ cài đặt (bao gồm tên người chơi, cấu hình vai trò, lịch sử ván chơi và tiến trình hiện tại) về mặc định không?");
+  if (confirmClear) {
     localStorage.removeItem('werewolf_player_names');
     localStorage.removeItem('werewolf_role_counts');
+    localStorage.removeItem('werewolf_game_state');
+    localStorage.removeItem('werewolf_game_history_archive');
     
     state.roleCounts = {
       werewolf: 1,
@@ -295,6 +327,7 @@ function clearSettings() {
     resetPlayerNames();
     renderRoleConfigs();
     updateSetupStatus();
+    saveGameState();
   }
 }
 
@@ -408,6 +441,7 @@ function showScreen(screenId) {
     DOM.screens[key].classList.remove('active');
   });
   DOM.screens[screenId].classList.add('active');
+  saveGameState();
 }
 
 // HANDLE START GAME BUTTON
@@ -1035,7 +1069,7 @@ function handleNightSkip() {
   processNextNightRole();
 }
 
-function handleNightConfirm() {
+async function handleNightConfirm() {
   const roleId = state.nightRolesQueue[state.currentQueueIndex];
   
   if (roleId === 'lovers') {
@@ -1045,54 +1079,54 @@ function handleNightConfirm() {
   
   // Validate selection counts
   if (roleId === 'cupid' && state.selectedTargetIds.length !== 2) {
-    alert("Vui lòng chọn đủ 2 người yêu nhau.");
+    await showCustomAlert("Vui lòng chọn đủ 2 người yêu nhau.");
     return;
   }
   
   if (roleId === 'prostitute' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Con đĩ KHÔNG ngủ cùng ai đêm nay?")) {
+    if (await showCustomConfirm("Xác nhận Con đĩ KHÔNG ngủ cùng ai đêm nay?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'bodyguard' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Bảo vệ KHÔNG chọn ai đêm nay?")) {
+    if (await showCustomConfirm("Xác nhận Bảo vệ KHÔNG chọn ai đêm nay?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'werewolf' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Sói KHÔNG cắn ai đêm nay?")) {
+    if (await showCustomConfirm("Xác nhận Sói KHÔNG cắn ai đêm nay?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'seer' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Tiên tri KHÔNG soi ai đêm nay?")) {
+    if (await showCustomConfirm("Xác nhận Tiên tri KHÔNG soi ai đêm nay?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'troublemaker' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Kẻ phá hoại KHÔNG cấm chat ai?")) {
+    if (await showCustomConfirm("Xác nhận Kẻ phá hoại KHÔNG cấm chat ai?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'piper' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Kẻ thổi sáo KHÔNG thôi miên ai?")) {
+    if (await showCustomConfirm("Xác nhận Kẻ thổi sáo KHÔNG thôi miên ai?")) {
       handleNightActionSaved(roleId);
     }
     return;
   }
   
   if (roleId === 'hunter' && state.selectedTargetIds.length === 0) {
-    if (confirm("Xác nhận Thợ săn KHÔNG ngắm bắn ai đêm nay?")) {
+    if (await showCustomConfirm("Xác nhận Thợ săn KHÔNG ngắm bắn ai đêm nay?")) {
       handleNightActionSaved(roleId);
     }
     return;
@@ -1104,6 +1138,7 @@ function handleNightConfirm() {
 
 function handleNightActionSaved(roleId) {
   const targetName = (id) => state.players.find(p => p.id === id).name;
+  setTimeout(saveGameState, 0); // Defer save after state logic finishes
   
   switch (roleId) {
     case 'cupid':
@@ -1554,8 +1589,8 @@ function renderDayPlayersList() {
 }
 
 // DAY ACTIONS: VOTE OUT OR SKIP
-function handleDaySkipVote() {
-  if (confirm("Xác nhận BỎ QUA treo cổ hôm nay?")) {
+async function handleDaySkipVote() {
+  if (await showCustomConfirm("Xác nhận BỎ QUA treo cổ hôm nay?")) {
     addLog(`[Tòa án] Ngày ${state.dayNum}: Dân làng thống nhất bỏ qua biểu quyết treo cổ.`);
     prepareNextNight();
   }
@@ -1737,6 +1772,10 @@ function declareWinner(winnerFaction) {
   if (state.timerInterval) clearInterval(state.timerInterval);
   state.timerInterval = null;
   
+  // Archive history to localStorage and clear active game state
+  localStorage.setItem('werewolf_game_history_archive', JSON.stringify(state.history));
+  localStorage.removeItem('werewolf_game_state');
+  
   // Style and text winner
   let themeColor = 'var(--accent)';
   let icon = '🏆';
@@ -1797,6 +1836,200 @@ function restartGame() {
   renderRoleConfigs();
   updateSetupStatus();
   showScreen('setup');
+  
+  // Clear saved game state
+  localStorage.removeItem('werewolf_game_state');
+}
+
+// PERSISTENCE & CUSTOM DIALOGS HELPERS
+function saveGameState() {
+  if (state.phase !== 'setup') {
+    localStorage.setItem('werewolf_game_state', JSON.stringify(state));
+  } else {
+    localStorage.removeItem('werewolf_game_state');
+  }
+}
+
+function loadGameState() {
+  const saved = localStorage.getItem('werewolf_game_state');
+  if (!saved) return;
+  
+  try {
+    const parsed = JSON.parse(saved);
+    if (!parsed || parsed.phase === 'setup') return;
+    
+    // Restore state properties
+    state.mode = parsed.mode;
+    state.players = parsed.players;
+    state.roleCounts = parsed.roleCounts;
+    state.history = parsed.history || [];
+    state.phase = parsed.phase;
+    state.nightNum = parsed.nightNum;
+    state.dayNum = parsed.dayNum;
+    state.nightActions = parsed.nightActions;
+    state.lovers = parsed.lovers || [];
+    state.lastBodyguardTarget = parsed.lastBodyguardTarget;
+    state.witchHealUsed = parsed.witchHealUsed;
+    state.witchPoisonUsed = parsed.witchPoisonUsed;
+    state.wildChildTurned = parsed.wildChildTurned;
+    state.nightRolesQueue = parsed.nightRolesQueue || [];
+    state.currentQueueIndex = parsed.currentQueueIndex || 0;
+    state.selectedTargetIds = parsed.selectedTargetIds || [];
+    state.votedPlayerId = parsed.votedPlayerId;
+    state.dayDeaths = parsed.dayDeaths || [];
+    state.silencedPlayerId = parsed.silencedPlayerId;
+    state.currentRevealIndex = parsed.currentRevealIndex || 0;
+    state.timerSeconds = parsed.timerSeconds || 180;
+    state.timerRunning = false; // Always pause timer on refresh
+    
+    // Redirect to the appropriate screen
+    if (state.phase === 'reveal') {
+      showScreen('reveal');
+      // Update reveal screen views based on currentRevealIndex
+      if (state.currentRevealIndex < state.players.length) {
+        showRevealPassState(state.players[state.currentRevealIndex]);
+      }
+    } else if (state.phase === 'manual_assign') {
+      showScreen('manualAssign');
+      initManualAssignScreen();
+    } else if (state.phase === 'night') {
+      showScreen('night');
+      processNextNightRole(); // This will resume the current night queue role
+    } else if (state.phase === 'day_announcement' || state.phase === 'day_discussion') {
+      showScreen('day');
+      DOM.dayTitleText.innerText = `☀️ Ngày ${state.dayNum}`;
+      
+      // Re-display announcements
+      if (state.dayDeaths.length === 0) {
+        DOM.dayAnnouncements.innerHTML = `
+          <div style="text-align: center; width: 100%;">
+            <span style="font-size: 1.5rem; display: block; margin-bottom: 6px;">☮️</span>
+            <span style="font-size: 1.1rem; font-weight: 700; color: var(--color-bodyguard);">Đêm bình yên! Không ai bị chết.</span>
+          </div>
+        `;
+      } else {
+        let deathsHTML = `<div style="width: 100%;">`;
+        deathsHTML += `<span style="font-size: 1.1rem; font-weight: 700; color: var(--color-werewolf); display: block; margin-bottom: 8px;">💀 Đêm qua có người chết:</span>`;
+        deathsHTML += `<ul style="list-style-position: inside; padding-left: 10px; display: flex; flex-direction: column; gap: 6px;">`;
+        state.dayDeaths.forEach(p => {
+          const roleStr = state.mode === 'manual' ? "" : ` (${ROLES[p.role].name})`;
+          deathsHTML += `<li><strong>${p.name}</strong>${roleStr}</li>`;
+        });
+        deathsHTML += `</ul>`;
+        deathsHTML += `</div>`;
+        DOM.dayAnnouncements.innerHTML = deathsHTML;
+      }
+      
+      updateTimerDisplay();
+      DOM.btnTimerToggle.innerText = "Bắt đầu";
+      DOM.btnTimerToggle.className = "btn btn-primary btn-sm";
+      DOM.btnDayVote.disabled = !state.votedPlayerId;
+      renderDayPlayersList();
+      renderSilencedIndicators();
+    } else if (state.phase === 'game_over') {
+      // Find winner faction
+      const wolves = state.players.filter(p => p.alive && (p.role === 'werewolf' || (p.role === 'wildchild' && state.wildChildTurned)));
+      const livingPlayers = state.players.filter(p => p.alive);
+      let winnerFaction = 'villager';
+      
+      const bothLoversAlive = state.lovers.length === 2 && state.players.every(p => !state.lovers.includes(p.id) || p.alive);
+      let isLoversDifferentAlignments = false;
+      if (state.lovers.length === 2) {
+        const p1 = state.players.find(p => p.id === state.lovers[0]);
+        const p2 = state.players.find(p => p.id === state.lovers[1]);
+        const p1Wolf = (p1.role === 'werewolf' || (p1.role === 'wildchild' && state.wildChildTurned));
+        const p2Wolf = (p2.role === 'werewolf' || (p2.role === 'wildchild' && state.wildChildTurned));
+        isLoversDifferentAlignments = p1Wolf !== p2Wolf;
+      }
+      
+      if (bothLoversAlive && isLoversDifferentAlignments && livingPlayers.length === 2) {
+        winnerFaction = 'lovers';
+      } else if (wolves.length === 0) {
+        winnerFaction = 'villager';
+      } else {
+        winnerFaction = 'werewolf';
+      }
+      
+      declareWinner(winnerFaction);
+    }
+  } catch (e) {
+    console.error("Failed to load game state", e);
+  }
+}
+
+function showCustomAlert(msg) {
+  return new Promise((resolve) => {
+    DOM.customAlertMessage.innerText = msg;
+    DOM.customAlertModal.classList.add('active');
+    
+    DOM.btnCustomAlertOk.onclick = () => {
+      DOM.customAlertModal.classList.remove('active');
+      resolve();
+    };
+  });
+}
+
+function showCustomConfirm(msg) {
+  return new Promise((resolve) => {
+    DOM.customConfirmMessage.innerText = msg;
+    DOM.customConfirmModal.classList.add('active');
+    
+    DOM.btnCustomConfirmOk.onclick = () => {
+      DOM.customConfirmModal.classList.remove('active');
+      resolve(true);
+    };
+    
+    DOM.btnCustomConfirmCancel.onclick = () => {
+      DOM.customConfirmModal.classList.remove('active');
+      resolve(false);
+    };
+  });
+}
+
+async function handleLogoClick() {
+  if (state.phase === 'setup') return;
+  
+  const confirmCancel = await showCustomConfirm("Bạn có chắc chắn muốn hủy ván chơi hiện tại và quay về màn hình cài đặt không?");
+  if (confirmCancel) {
+    restartGame();
+  }
+}
+
+function openHistoryModal() {
+  DOM.historyModalLogs.innerHTML = '';
+  
+  let historyLogs = [];
+  if (state.phase !== 'setup') {
+    historyLogs = state.history || [];
+  } else {
+    const archived = localStorage.getItem('werewolf_game_history_archive');
+    if (archived) {
+      try {
+        historyLogs = JSON.parse(archived) || [];
+      } catch (e) {
+        console.error("Failed to parse archived logs", e);
+      }
+    }
+  }
+  
+  if (historyLogs.length === 0) {
+    DOM.historyModalLogs.innerHTML = `<p style="text-align: center; color: var(--text-muted); margin-top: 20px;">Chưa có lịch sử ván chơi.</p>`;
+  } else {
+    historyLogs.forEach(log => {
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      if (log.type === 'night') div.classList.add('log-item-night');
+      if (log.type === 'day') div.classList.add('log-item-day');
+      div.innerText = log.text;
+      DOM.historyModalLogs.appendChild(div);
+    });
+  }
+  
+  DOM.historyModal.classList.add('active');
+}
+
+function closeHistoryModal() {
+  DOM.historyModal.classList.remove('active');
 }
 
 // START RUNTIME ON WINDOW LOAD
