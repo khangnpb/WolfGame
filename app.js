@@ -95,6 +95,7 @@ const DOM = {
   playerInputsList: document.getElementById('player-inputs-list'),
   btnAddPlayer: document.getElementById('btn-add-player'),
   btnResetNames: document.getElementById('btn-reset-names'),
+  btnClearSettings: document.getElementById('btn-clear-settings'),
   setupPlayerCount: document.getElementById('setup-player-count'),
   setupRolesTotal: document.getElementById('setup-roles-total'),
   setupPlayersNeeded: document.getElementById('setup-players-needed'),
@@ -176,6 +177,7 @@ function init() {
   DOM.modeManual.addEventListener('click', () => setMode('manual'));
   DOM.btnAddPlayer.addEventListener('click', addPlayerRow);
   DOM.btnResetNames.addEventListener('click', resetPlayerNames);
+  DOM.btnClearSettings.addEventListener('click', clearSettings);
   DOM.btnStartGame.addEventListener('click', handleStartGameBtn);
 
   // Bind Reveal Screen events
@@ -267,6 +269,32 @@ function resetPlayerNames() {
     createPlayerRow('');
   }
   updateSetupStatus();
+}
+
+function clearSettings() {
+  if (confirm("Bạn có chắc chắn muốn xóa toàn bộ cài đặt (bao gồm tên người chơi và số lượng vai trò đã cấu hình) về mặc định không?")) {
+    localStorage.removeItem('werewolf_player_names');
+    localStorage.removeItem('werewolf_role_counts');
+    
+    state.roleCounts = {
+      werewolf: 1,
+      seer: 1,
+      bodyguard: 1,
+      witch: 1,
+      villager: 2,
+      hunter: 0,
+      cupid: 0,
+      wildchild: 0,
+      troublemaker: 0,
+      piper: 0,
+      tanner: 0,
+      prostitute: 0
+    };
+    
+    resetPlayerNames();
+    renderRoleConfigs();
+    updateSetupStatus();
+  }
 }
 
 function createPlayerRow(nameVal) {

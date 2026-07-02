@@ -36,7 +36,10 @@
         <div class="form-group">
           <label class="form-label" style="display: flex; justify-content: space-between;">
             <span>Danh sách người chơi (<span id="setup-player-count">6</span>)</span>
-            <span style="color: var(--color-troublemaker); cursor: pointer;" id="btn-reset-names">Đặt lại tên</span>
+            <div style="display: flex; gap: 12px;">
+              <span style="color: var(--color-troublemaker); cursor: pointer;" id="btn-reset-names">Đặt lại tên</span>
+              <span style="color: var(--color-werewolf); cursor: pointer;" id="btn-clear-settings">Xóa cài đặt</span>
+            </div>
           </label>
           <div class="player-names-container" id="player-inputs-list">
             <!-- Dynamic input rows here -->
